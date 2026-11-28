@@ -63,6 +63,10 @@ public class Utilisateur {
     @OrderBy("dateCommande DESC")
     private List<Commande> commandes = new ArrayList<>();
 
+    /** One-to-Many : les avis que les acheteurs ont laissés sur ce vendeur */
+    @OneToMany(mappedBy = "vendeur")
+    @OrderBy("dateAvis DESC")
+    private List<Avis> avisRecus = new ArrayList<>();
 
     /**
      * Constructeur vide pour JPA
@@ -120,6 +124,25 @@ public class Utilisateur {
      */
     public boolean aEnFavori(Annonce annonce) {
         return favoris.contains(annonce);
+    }
+
+    /**
+     * Calcule la note moyenne du vendeur à partir des avis reçus
+     *
+     * @return la moyenne entre 1 et 5, ou 0 s'il n'a pas encore d'avis
+     */
+    public double calculerNote() {
+        if (avisRecus.isEmpty()) {
+            return 0;
+        }
+        double somme = 0;
+        for (Avis avis : avisRecus) {
+            somme += avis.getNote();
+        }
+        // BigDecimal pour arrondir proprement (4.666 -> 4.7)
+        return BigDecimal.valueOf(somme / avisRecus.size())
+                .setScale(1, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     // ---------- Getters / Setters ---------------
@@ -239,5 +262,25 @@ public class Utilisateur {
     /** @param commandes les commandes */
     public void setCommandes(List<Commande> commandes) {
         this.commandes = commandes;
+    }
+
+    /** @return les favoris */
+    public Set<Annonce> getFavoris() {
+        return favoris;
+    }
+
+    /** @param favoris les favoris */
+    public void setFavoris(Set<Annonce> favoris) {
+        this.favoris = favoris;
+    }
+
+    /** @return les avis reçus en tant que vendeur */
+    public List<Avis> getAvisRecus() {
+        return avisRecus;
+    }
+
+    /** @param avisRecus les avis reçus */
+    public void setAvisRecus(List<Avis> avisRecus) {
+        this.avisRecus = avisRecus;
     }
 }

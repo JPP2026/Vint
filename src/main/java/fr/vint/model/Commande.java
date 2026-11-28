@@ -117,6 +117,15 @@ public class Commande {
         return statut.ordinal() >= etape.ordinal();
     }
 
+    /**
+     * avis possible une fois la commande livrée
+     *
+     * @return true si on peut afficher le formulaire d'avis
+     */
+    public boolean peutEtreNotee() {
+        return statut == StatutCommande.LIVREE && avis == null;
+    }
+
     // -------------------- Getters / Setters --------------------
 
     /** @return l'identifiant */
@@ -207,5 +216,15 @@ public class Commande {
     /** @param adresseLivraison l'adresse de livraison */
     public void setAdresseLivraison(String adresseLivraison) {
         this.adresseLivraison = adresseLivraison;
+    }
+
+    /** @return l'avis (null s'il n'y en a pas encore) */
+    public Avis getAvis() {
+        return avis;
+    }
+
+    /** @param avis l'avis */
+    public void setAvis(Avis avis) {
+        this.avis = avis;
     }
 }

@@ -12,6 +12,8 @@ import fr.vint.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
 
 /**
  * Logique métier autour des utilisateurs : inscription, connexion,modification du profil et gestion des favoris
@@ -66,6 +68,28 @@ public class UtilisateurService {
         return UtilisateurPublic.depuis(u);
     }
 
+
+    /**
+     * Vérifie l'email et le mot de passe 
+     * 
+     * @param dto email + mot de passe saisis
+     * @return l'utilisateur public si c'est bon
+     * @throws VintException si les identifiants sont faux
+     */
+    @Transactional(readOnly = true)
+    public UtilisateurPublic connecter(ConnexionDTO dto) {
+        String email = dto.getEmail().trim().toLowerCase();
+        Utilisateur u = utilisateurRepository.findByEmail(email)
+                .orElseThrow(() -> new VintException("Email ou mot de passe incorrect"));
+
+        // matches() hash le mot de passe saisi et le compare au hash en BDD
+        if (!passwordEncoder.matches(dto.getMotDePasse(), u.getMotDePasse())) {
+            throw new VintException("Email ou mot de passe incorrect");
+        }
+        return UtilisateurPublic.depuis(u);
+    }
+
+
     //-----------Méthodes pour la lecture et la modification-----------
 
     /**
@@ -86,5 +110,25 @@ public class UtilisateurService {
         }
 
         return resultat.get();
+    }
+
+    /**
+     * Liste tous les utilisateurs en version publique
+     *
+     * @return la liste des utilisateurs publics
+     */
+    @Transactional(readOnly = true)
+    public List<UtilisateurPublic> listerPublics() {
+        //on récupère tous les utilisateurs de la BDD
+        List<Utilisateur> utilisateurs = utilisateurRepository.findAll();
+
+        // on les convertit un par un en version publique
+        List<UtilisateurPublic> resultat = new ArrayList<>();
+        for (Utilisateur u : utilisateurs) {
+            resultat.add(UtilisateurPublic.depuis(u));
+        }
+
+        return resultat;
+
     }
 }

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${annonceId == null} ? 'Vendre un article' : 'Modifier l’annonce')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <h1 class="mb-4" th:text="${annonceId == null} ? 'Ajouter un article' : 'Modifier mon annonce'">Ajouter un article</h1>
+
+    <!-- Le même template sert pour la création et la modification :
+         si annonceId est null on poste sur /annonces/nouvelle, sinon sur /annonces/{id}/modifier.
+         enctype multipart obligatoire pour envoyer un fichier. -->
+    <form th:action="${annonceId == null} ? @{/annonces/nouvelle} : @{/annonces/{id}/modifier(id=${annonceId})}"
+          th:object="${annonceForm}" method="post" enctype="multipart/form-data" novalidate>
+
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert vint-alerte vint-alerte-ko">
+            <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Photo -->
+            <div class="col-md-5">
+                <label class="zone-photo" for="photo">
+                    <span id="apercu">
+                        <img th:if="${photoActuelle != null}" th:src="@{/photos/{f}(f=${photoActuelle})}" alt="Photo actuelle">
+                        <th:block th:unless="${photoActuelle != null}">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                            <span class="d-block mt-2 fw-bold">Dépose une photo de ton article</span>
+                            <span class="d-block small text-muted">ou clique pour en choisir une (jpg, png, webp · 5 Mo max)</span>
+                        </th:block>
+                    </span>
+                </label>
+                <!-- le name doit être "photo" comme le @RequestParam du controller -->
+                <input type="file" id="photo" name="photo" accept="image/*" class="d-none">
+                <p th:if="${annonceId != null}" class="small text-muted mt-2">Laisse vide pour garder la photo actuelle.</p>
+            </div>
+
+            <!-- Champs -->
+            <div class="col-md-7">
+                <div class="bloc">
+                    <div class="mb-3">
+                        <label class="form-label" for="titre">Titre</label>
+                        <input type="text" th:field="*{titre}" class="form-control" placeholder="ex : Pull oversize"
+                               th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{titre}"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="type">Catégorie</label>
+                            <select th:field="*{type}" class="form-select" th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                                <option value="">Choisir…</option>
+                                <option th:each="t : ${types}" th:value="${t}" th:text="${t.libelle}">Pull</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{type}"></div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="marque">Marque <span class="text-muted small">(facultatif)</span></label>
+                            <input type="text" th:field="*{marque}" class="form-control" placeholder="ex : Zara">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-4">
+                            <label class="form-label" for="taille">Taille</label>
+                            <select th:field="*{taille}" class="form-select" th:classappend="${#fields.hasErrors('taille')} ? 'is-invalid'">
+                                <option value="">—</option>
+                                <option th:each="t : ${tailles}" th:value="${t}" th:text="${t.libelle}">M</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{taille}"></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="couleur">Couleur</label>
+                            <select th:field="*{couleur}" class="form-select" th:classappend="${#fields.hasErrors('couleur')} ? 'is-invalid'">
+                                <option value="">—</option>
+                                <option th:each="c : ${couleurs}" th:value="${c}" th:text="${c.libelle}">Bleu</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{couleur}"></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="genre">Rayon</label>
+                            <select th:field="*{genre}" class="form-select" th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid'">
+                                <option value="">—</option>
+                                <option th:each="g : ${genres}" th:value="${g}" th:text="${g.libelle}">Femme</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{genre}"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-7">
+                            <label class="form-label" for="etat">État</label>
+                            <select th:field="*{etat}" class="form-select" th:classappend="${#fields.hasErrors('etat')} ? 'is-invalid'">
+                                <option value="">—</option>
+                                <option th:each="e : ${etats}" th:value="${e}" th:text="${e.libelle}">Très bon état</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{etat}"></div>
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label" for="prix">Prix (€)</label>
+                            <input type="number" step="0.01" min="1" th:field="*{prix}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('prix')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{prix}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="description">Description <span class="text-muted small">(facultatif)</span></label>
+                        <textarea th:field="*{description}" rows="4" class="form-control"
+                                  placeholder="Matière, défauts éventuels, comment ça taille…"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vint px-4"
+                                th:text="${annonceId == null} ? 'Publier mon annonce' : 'Enregistrer'">Publier</button>
+                        <a th:href="${annonceId == null} ? @{/compte/annonces} : @{/annonces/{id}(id=${annonceId})}"
+                           class="btn btn-vint-contour">Annuler</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<!-- Script pour afficher un aperçu de la photo choisie avant d'envoyer le formulaire -->
+<script>
+    document.getElementById('photo').addEventListener('change', function () {
+        const fichier = this.files[0];
+        if (!fichier) return;
+        const apercu = document.getElementById('apercu');
+        // URL temporaire vers le fichier local, juste pour l'afficher
+        apercu.innerHTML = '<img src="' + URL.createObjectURL(fichier) + '" alt="Aperçu">';
+    });
+</script>
+</body>
+</html>

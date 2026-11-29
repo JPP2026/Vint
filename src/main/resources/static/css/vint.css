@@ -284,3 +284,38 @@ a:hover { color: var(--vint-vert-fonce); }
     padding: 3px 8px;
     border-radius: 4px;
 }
+
+/*  Fiche article */
+.fiche-infos dt { font-weight: 500; color: var(--vint-gris); font-size: .9rem; }
+.fiche-infos dd { margin-bottom: .5rem; }
+.pastille-couleur {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .15);
+    vertical-align: -1px;
+    margin-right: 4px;
+}
+.prix-fiche { font-family: "Bricolage Grotesque", sans-serif; font-size: 2rem; font-weight: 700; }
+
+.bloc {
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: var(--rayon);
+    padding: 1.25rem;
+}
+
+/* Zone de dépôt de photo */
+.zone-photo {
+    border: 2px dashed var(--vint-bord);
+    border-radius: var(--rayon);
+    background: var(--vint-papier);
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    display: block;
+}
+.zone-photo:hover { border-color: var(--vint-menthe); }
+.zone-photo i { font-size: 2.2rem; color: var(--vint-vert); }
+.zone-photo img { max-height: 220px; max-width: 100%; border-radius: 8px; }

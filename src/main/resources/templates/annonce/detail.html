@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${annonce.titre})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <nav class="small mb-3">
+        <a th:href="@{/boutique}">Boutique</a> /
+        <a th:href="@{/boutique(type=${annonce.vetement.type})}" th:text="${annonce.vetement.type.libelle}">Pull</a> /
+        <span class="text-muted" th:text="${annonce.titre}">Pull oversize</span>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Photo / étiquette -->
+        <div class="col-md-6 col-lg-5">
+            <div th:replace="~{fragments/layout :: vignette(${annonce})}"></div>
+        </div>
+
+        <!-- Infos -->
+        <div class="col-md-6 col-lg-7">
+            <div class="d-flex justify-content-between align-items-start">
+                <h1 class="h2 mb-1" th:text="${annonce.titreComplet}">Pull oversize</h1>
+            </div>
+            <div class="prix-fiche" th:text="${#numbers.formatDecimal(annonce.prix, 1, 2, 'COMMA')} + ' €'">25,00 €</div>
+            <p class="small text-muted mb-3">
+                Publié le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">12/04/2026</span>
+                · <span th:text="${#sets.size(annonce.fans)}">2</span> favori(s)
+            </p>
+
+            <p th:if="${annonce.description}" th:text="${annonce.description}" style="white-space: pre-line">Description</p>
+
+            <dl class="row fiche-infos bloc mx-0 mb-4">
+                <dt class="col-5 col-sm-4">Taille</dt>
+                <dd class="col-7 col-sm-8" th:text="${annonce.vetement.taille.libelle}">M</dd>
+                <dt class="col-5 col-sm-4">État</dt>
+                <dd class="col-7 col-sm-8" th:text="${annonce.vetement.etat.libelle}">Très bon état</dd>
+                <dt class="col-5 col-sm-4">Couleur</dt>
+                <dd class="col-7 col-sm-8">
+                    <span class="pastille-couleur" th:style="'background:' + ${annonce.vetement.couleur.hexa}"></span>
+                    <span th:text="${annonce.vetement.couleur.libelle}">Beige</span>
+                </dd>
+                <dt class="col-5 col-sm-4">Rayon</dt>
+                <dd class="col-7 col-sm-8" th:text="${annonce.vetement.genre.libelle}">Femme</dd>
+                <dt class="col-5 col-sm-4">Marque</dt>
+                <dd class="col-7 col-sm-8" th:text="${annonce.vetement.marque != null ? annonce.vetement.marque : '—'}">—</dd>
+            </dl>
+
+            <!-- Boutons d'action : dépendent de qui regarde et de l'état de l'annonce -->
+            <div th:if="${estProprietaire}" class="d-flex gap-2 flex-wrap">
+                <a th:if="${annonce.statut.name() == 'DISPONIBLE'}" th:href="@{/annonces/{id}/modifier(id=${annonce.id})}"
+                   class="btn btn-vint px-4"><i class="bi bi-pencil"></i> Modifier</a>
+                <form th:if="${annonce.statut.name() == 'DISPONIBLE'}" th:action="@{/annonces/{id}/supprimer(id=${annonce.id})}" method="post"
+                      onsubmit="return confirm('Supprimer définitivement cette annonce ?');">
+                    <button type="submit" class="btn btn-vint-contour px-4"><i class="bi bi-trash"></i> Supprimer</button>
+                </form>
+                <span th:if="${annonce.statut.name() == 'VENDUE'}" class="text-muted">Cet article est vendu.</span>
+            </div>
+
+            <!-- Le vendeur -->
+            <a th:href="@{/vendeurs/{id}(id=${annonce.vendeur.id})}" class="bloc d-flex align-items-center gap-3 text-decoration-none mt-3">
+                <span class="vint-avatar" th:text="${#strings.substring(annonce.vendeur.nom, 0, 1).toUpperCase()}">C</span>
+                <div class="flex-grow-1">
+                    <div class="fw-bold text-body" th:text="${annonce.vendeur.nom}">Camille</div>
+                    <div class="small text-muted">
+                        <span th:if="${annonce.vendeur.profil?.ville}" th:text="${annonce.vendeur.profil.ville} + ' · '">Nantes · </span>
+                        <span th:replace="~{fragments/layout :: etoiles(${annonce.vendeur.calculerNote()})}"></span>
+                        (<span th:text="${#lists.size(annonce.vendeur.avisRecus)}">3</span> avis)
+                    </div>
+                </div>
+                <i class="bi bi-chevron-right text-muted"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Autres articles du vendeur -->
+    <section th:unless="${#lists.isEmpty(autresDuVendeur)}" class="mt-5">
+        <h2 class="h5 mb-3">Du même vendeur</h2>
+        <div class="row g-4">
+            <div class="col-6 col-md-3" th:each="a : ${autresDuVendeur}">
+                <article th:replace="~{fragments/layout :: carte(${a})}"></article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

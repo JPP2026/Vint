@@ -1,0 +1,106 @@
+package fr.vint.controller;
+
+import fr.vint.config.ConnexionInterceptor;
+import fr.vint.dto.AnnonceForm;
+import fr.vint.dto.UtilisateurPublic;
+import fr.vint.exception.VintException;
+import fr.vint.model.*;
+import fr.vint.service.AnnonceService;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+/**
+ * Cette class permet de gèré les pages de la boutique et des annonces.
+ */
+@Controller
+public class AnnonceController {
+
+    private final AnnonceService annonceService;
+
+    /**
+     * Constructeur
+     * @param annonceService service des annonces
+     */
+    public AnnonceController(AnnonceService annonceService) {
+        this.annonceService = annonceService;
+    }
+
+    /**
+     * GET la fiche détaillée d'un article
+     * @param id id de l'annonce
+     * @param moi utilisateur connecté
+     * @param model le modèle
+     * @return la vue annonce/detail
+     */
+    @GetMapping("/annonces/{id}")
+    public String detail(@PathVariable Long id, @SessionAttribute(name = ConnexionInterceptor.UTILISATEUR_SESSION, required = false) UtilisateurPublic moi, Model model) {
+        Annonce annonce = annonceService.getAnnonce(id);
+        model.addAttribute("annonce", annonce);
+        model.addAttribute("estProprietaire", moi != null && annonce.appartientA(moi.getId()));
+        // quelques autres articles du même vendeur
+        List<Annonce> autres = annonceService.annoncesDisponiblesDuVendeur(annonce.getVendeur().getId()).stream().filter(a -> !a.getId().equals(id)).limit(4).toList();
+        model.addAttribute("autresDuVendeur", autres);
+        return "annonce/detail";
+    }
+
+    /**
+     * GET /annonces/nouvelle : formulaire vide pour vendre un article
+     * @param model le modèle
+     * @return la vue annonce/formulaire
+     */
+    @GetMapping("/annonces/nouvelle")
+    public String formulaireCreation(Model model) {
+        model.addAttribute("annonceForm", new AnnonceForm());
+        model.addAttribute("annonceId", null); // null = création
+        ajouterListes(model);
+        return "annonce/formulaire";
+    }
+
+    /**
+     * POST /annonces/nouvelle : publie l'annonce
+     * @param form les champs du formulaire
+     * @param erreurs résultat de la validation
+     * @param photo la photo 
+     * @param moi  l'utilisateur connecté 
+     * @param model le modèle
+     * @param flash messages flash
+     * @return redirection vers la fiche de la nouvelle annonce
+     */
+    @PostMapping("/annonces/nouvelle")
+    public String creer(@Valid @ModelAttribute("annonceForm") AnnonceForm form, BindingResult erreurs, @RequestParam(required = false) MultipartFile photo, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model, RedirectAttributes flash) {
+        if (erreurs.hasErrors()) {
+            model.addAttribute("annonceId", null);
+            ajouterListes(model);
+            return "annonce/formulaire";
+        }
+        try {
+            Annonce a = annonceService.creer(moi.getId(), form, photo);
+            flash.addFlashAttribute("succes", "Ton annonce est en ligne !");
+            return "redirect:/annonces/" + a.getId();
+        } catch (VintException e) {
+            erreurs.reject("photo", e.getMessage());
+            model.addAttribute("annonceId", null);
+            ajouterListes(model);
+            return "annonce/formulaire";
+        }
+    }
+
+    /**
+     * Cette fonction sret a mettre dans le modèle les valeurs des listes déroulantes du formulaire.
+     * @param model le modèle
+     */
+    private void ajouterListes(Model model) {
+        model.addAttribute("types", TypeVetement.values());
+        model.addAttribute("tailles", TailleVetement.values());
+        model.addAttribute("couleurs", CouleurVetement.values());
+        model.addAttribute("etats", EtatVetement.values());
+        model.addAttribute("genres", Genre.values());
+    }
+}

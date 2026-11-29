@@ -71,4 +71,63 @@ public class AuthController {
             return "auth/register";
         }
     }
+
+    //---------Méthode pour la connexion---------
+
+
+    /**
+     * affiche le formulaire de connexion
+     *
+     * @param model le modèle
+     * @return la vue auth/login
+     */
+    @GetMapping("/login")
+    public String formulaireConnexion(Model model) {
+        model.addAttribute("connexion", new ConnexionDTO());
+        return "auth/login";
+    }
+
+    /**
+     * vérifie les identifiants et met l'utilisateur public en session
+     *
+     * @param dto     email + mot de passe
+     * @param erreurs résultat de la validation
+     * @param session la session HTTP
+     * @param flash   messages flash
+     * @return redirection vers l'accueil si ok, sinon le formulaire avec l'erreur
+     */
+    @PostMapping("/login")
+    public String connecter(@Valid @ModelAttribute("connexion") ConnexionDTO dto,BindingResult erreurs,HttpSession session,RedirectAttributes flash) {
+        if (erreurs.hasErrors()) {
+            return "auth/login";
+        }
+        try {
+            UtilisateurPublic u = utilisateurService.connecter(dto);
+            session.setAttribute(ConnexionInterceptor.UTILISATEUR_SESSION, u);
+            flash.addFlashAttribute("succes", "Content de te revoir " + u.getNom() + " !");
+            return "redirect:/";
+        } catch (VintException e) {
+            erreurs.reject("connexion", e.getMessage());
+            return "auth/login";
+        }
+    }
+
+
+    //-----------Méthode de déconnexion------------
+
+     /**
+     * détruit la session
+     *
+     * @param session la session HTTP
+     * @param flash   messages flash
+     * @return redirection vers l'accueil
+     */
+    @GetMapping("/logout")
+    public String deconnecter(HttpSession session, RedirectAttributes flash) {
+        // invalidate() supprime tout ce qu'il y a dans la session
+        session.invalidate();
+        flash.addFlashAttribute("succes", "Tu es bien déconnecté·e, à bientôt !");
+        return "redirect:/";
+    }
+
 }

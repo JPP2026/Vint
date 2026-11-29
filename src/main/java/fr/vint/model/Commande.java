@@ -55,6 +55,12 @@ public class Commande {
     /** Copie de l'adresse de l'acheteur au moment de la commande */
     private String adresseLivraison;
 
+    /**
+     * Avis laissé par l'acheteur sur cette commande */
+    @OneToOne(mappedBy = "commande")
+    private Avis avis;
+
+
     /** Constructeur vide pour JPA */
     public Commande() {
     }

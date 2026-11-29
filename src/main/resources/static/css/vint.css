@@ -2,6 +2,8 @@
  CSS pour Vint
 */
 
+
+
 /* ---------- Variables (palette de la maquette) ---------- */
 :root {
     --vint-vert: #0f5b52;        /* vert canard principal (boutons, logo) */
@@ -168,3 +170,33 @@ a:hover { color: var(--vint-vert-fonce); }
     color: var(--vint-vert-fonce);
 }
 .vint-footer a { color: var(--vint-vert-fonce); }
+
+/* ---------- Auth ---------- */
+.auth-panneau {
+    background: var(--vint-vert);
+    color: #fff;
+    border-radius: 18px 0 0 18px;
+    position: relative;
+    overflow: hidden;
+}
+.auth-panneau::after {  /* la vague en bas */
+    content: "";
+    position: absolute;
+    bottom: -70px;
+    left: -40px;
+    width: 220px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--vint-menthe);
+    opacity: .6;
+}
+.auth-panneau .vint-logo { color: #fff; }
+.auth-carte {
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: 18px;
+    overflow: hidden;
+}
+@media (max-width: 767px) {
+    .auth-panneau { border-radius: 18px 18px 0 0; }
+}

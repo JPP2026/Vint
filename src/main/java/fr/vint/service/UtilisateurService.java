@@ -1,5 +1,6 @@
 package fr.vint.service;
 
+import fr.vint.dto.ConnexionDTO;
 import fr.vint.dto.InscriptionDTO;
 import fr.vint.dto.UtilisateurPublic;
 import fr.vint.exception.RessourceIntrouvableException;
@@ -12,8 +13,9 @@ import fr.vint.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Optional;
 
 /**
  * Logique métier autour des utilisateurs : inscription, connexion,modification du profil et gestion des favoris

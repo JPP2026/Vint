@@ -1,6 +1,10 @@
 package fr.vint.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashSet;
+import java.util.Set;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +71,13 @@ public class Utilisateur {
     @OneToMany(mappedBy = "vendeur")
     @OrderBy("dateAvis DESC")
     private List<Avis> avisRecus = new ArrayList<>();
+
+    /**
+     * Many-to-Many : les annonces mises en favori par cet utilisateur
+     */
+    @ManyToMany
+    @JoinTable(name = "favoris",joinColumns = @JoinColumn(name = "utilisateur_id"),inverseJoinColumns = @JoinColumn(name = "annonce_id"))
+    private Set<Annonce> favoris = new HashSet<>();
 
     /**
      * Constructeur vide pour JPA

@@ -68,6 +68,10 @@ public class Annonce {
     @ManyToMany(mappedBy = "annonces")
     private Set<Panier> paniers = new HashSet<>();
 
+    /** Côté inverse du Many-to-Many favoris -> les utilisateurs qui ont mis l'annonce en favori */
+    @ManyToMany(mappedBy = "favoris")
+    private Set<Utilisateur> fans = new HashSet<>();
+
     /** Constructeur vide pour JPA */
     public Annonce() {
     }
@@ -232,5 +236,15 @@ public class Annonce {
     /** @param paniers les paniers qui contiennent l'annonce */
     public void setPaniers(Set<Panier> paniers) {
         this.paniers = paniers;
+    }
+
+    /** @return les utilisateurs qui ont l'annonce en favori */
+    public Set<Utilisateur> getFans() {
+        return fans;
+    }
+
+    /** @param fans les utilisateurs qui ont l'annonce en favori */
+    public void setFans(Set<Utilisateur> fans) {
+        this.fans = fans;
     }
 }

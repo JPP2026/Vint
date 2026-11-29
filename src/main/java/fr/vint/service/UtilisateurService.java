@@ -133,4 +133,28 @@ public class UtilisateurService {
         return resultat;
 
     }
+
+    /**
+     * Met à jour le compte et le profil depuis la page Paramètres
+     * 
+     * @param id   id de l'utilisateur connecté
+     * @param form les nouvelles valeurs
+     * @return l'utilisateur public mis à jour
+     */
+    @Transactional
+    public UtilisateurPublic modifierParametres(Long id, ParametresForm form) {
+        Utilisateur u = getUtilisateur(id);
+        u.setNom(form.getNom().trim());
+        u.setAdresse(form.getAdresse());
+        u.setTelephone(form.getTelephone());
+
+        // cas où un vieux compte n'aurait pas de profil
+        if (u.getProfil() == null) {
+            u.setProfil(new Profil());
+        }
+        u.getProfil().setBio(form.getBio());
+        u.getProfil().setVille(form.getVille());
+        u.getProfil().setModeVacances(form.isModeVacances());
+        return UtilisateurPublic.depuis(u);
+    }
 }

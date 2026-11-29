@@ -1,6 +1,8 @@
 package fr.vint.service;
 
+import fr.vint.dto.ConnexionDTO;
 import fr.vint.dto.InscriptionDTO;
+import fr.vint.dto.ParametresForm;
 import fr.vint.dto.UtilisateurPublic;
 import fr.vint.exception.RessourceIntrouvableException;
 import fr.vint.exception.VintException;
@@ -12,13 +14,18 @@ import fr.vint.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
-
 /**
- * Logique métier autour des utilisateurs : inscription, connexion,modification du profil et gestion des favoris
+ * Logique métier autour des utilisateurs : inscription, connexion,
+ * modification du profil et gestion des favoris.
+ * <p>
+ * Les controllers ne parlent jamais directement aux repositories, ils passent
+ * par les services (c'est là qu'on met les règles métier).
+ * </p>
  */
-@Service //indique à Spring de créer un objet de la classe au démarrage et de le garder pour plus tard
+@Service
 public class UtilisateurService {
 
     private final UtilisateurRepository utilisateurRepository;
@@ -26,29 +33,36 @@ public class UtilisateurService {
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * Constructeur UtilisateurService
+     * Injection des dépendances par le constructeur.
      *
-     * @param utilisateurRepository repository des utilisateurs
-     * @param annonceRepository     repository des annonces (favoris)
-     * @param passwordEncoder       encodeur BCrypt 
+     * @param utilisateurRepository repo des utilisateurs
+     * @param annonceRepository     repo des annonces (pour les favoris)
+     * @param passwordEncoder       encodeur BCrypt (défini dans SecuriteConfig)
      */
-    public UtilisateurService(UtilisateurRepository utilisateurRepository,AnnonceRepository annonceRepository, PasswordEncoder passwordEncoder) {
+    public UtilisateurService(UtilisateurRepository utilisateurRepository,
+                              AnnonceRepository annonceRepository,
+                              PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
         this.annonceRepository = annonceRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    //-------- Méthodes pour les inscriptions et les connexions-------------
+    // ===================== Inscription / connexion =====================
 
     /**
-     * Crée un nouveau compte
+     * Crée un nouveau compte.
+     * <ol>
+     *     <li>vérifie que les 2 mots de passe sont identiques</li>
+     *     <li>vérifie que l'email n'est pas déjà utilisé</li>
+     *     <li>hash le mot de passe</li>
+     *     <li>crée l'utilisateur avec un profil et un panier vides</li>
+     * </ol>
      *
      * @param dto les données du formulaire
-     * @return l'utilisateur (publique) créé pour la session
-     * @throws VintException si une règle n'est pas respectée (email déjà utilisé, mdp incorrect)
-     * 
+     * @return l'utilisateur créé (version publique, pour le mettre en session)
+     * @throws VintException si une règle n'est pas respectée
      */
-    @Transactional //enregistre les données si tout réussi sinon rien n'est enregistré
+    @Transactional
     public UtilisateurPublic inscrire(InscriptionDTO dto) {
         if (!dto.getMotDePasse().equals(dto.getConfirmationMotDePasse())) {
             throw new VintException("Les deux mots de passe ne sont pas identiques");
@@ -59,19 +73,22 @@ public class UtilisateurService {
             throw new VintException("Un compte existe déjà avec cet email");
         }
 
-        String hash = passwordEncoder.encode(dto.getMotDePasse()); //hashe le mdp que l'utilisateur a saisi
-        Utilisateur u = new Utilisateur(dto.getNom().trim(), email, hash); //crée utilisateur
-        u.setProfil(new Profil());     // relie à un profil vide
-        u.setPanier(new Panier(u));    // relie à un nouveau panier vide
+        String hash = passwordEncoder.encode(dto.getMotDePasse());
+        Utilisateur u = new Utilisateur(dto.getNom().trim(), email, hash);
+        u.setProfil(new Profil());     // relation 1-1, sauvegardée grâce au cascade
+        u.setPanier(new Panier(u));    // pareil pour le panier
 
-        utilisateurRepository.save(u); 
+        utilisateurRepository.save(u);
         return UtilisateurPublic.depuis(u);
     }
 
-
     /**
-     * Vérifie l'email et le mot de passe 
-     * 
+     * Vérifie l'email et le mot de passe (c'est le findUser des consignes).
+     * <p>
+     * On renvoie le même message d'erreur que ce soit l'email ou le mot de passe
+     * qui est faux, pour ne pas dire à un pirate quels emails existent.
+     * </p>
+     *
      * @param dto email + mot de passe saisis
      * @return l'utilisateur public si c'est bon
      * @throws VintException si les identifiants sont faux
@@ -89,12 +106,10 @@ public class UtilisateurService {
         return UtilisateurPublic.depuis(u);
     }
 
-
-    //-----------Méthodes pour la lecture et la modification-----------
+    // ===================== Lecture / modification =====================
 
     /**
-     * 
-     * Récupère un utilisateur par son id
+     * Récupère un utilisateur par son id.
      *
      * @param id l'id
      * @return l'entité
@@ -102,33 +117,47 @@ public class UtilisateurService {
      */
     @Transactional(readOnly = true)
     public Utilisateur getUtilisateur(Long id) {
-        Optional<Utilisateur> resultat = utilisateurRepository.findById(id);
-
-        //si personne n'a cet id -> renvoie erreur
-        if (resultat.isEmpty()) {
-        throw new RessourceIntrouvableException("Utilisateur " + id + " introuvable");
-        }
-
-        return resultat.get();
+        return utilisateurRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur " + id + " introuvable"));
     }
 
     /**
-     * Liste tous les utilisateurs en version publique
+     * Liste tous les utilisateurs en version publique (utilisé par l'API REST).
      *
      * @return la liste des utilisateurs publics
      */
     @Transactional(readOnly = true)
     public List<UtilisateurPublic> listerPublics() {
-        //on récupère tous les utilisateurs de la BDD
-        List<Utilisateur> utilisateurs = utilisateurRepository.findAll();
+        return utilisateurRepository.findAll().stream()
+                .map(UtilisateurPublic::depuis)
+                .toList();
+    }
 
-        // on les convertit un par un en version publique
-        List<UtilisateurPublic> resultat = new ArrayList<>();
-        for (Utilisateur u : utilisateurs) {
-            resultat.add(UtilisateurPublic.depuis(u));
+    /**
+     * Met à jour le compte et le profil depuis la page Paramètres.
+     * <p>
+     * Pas besoin d'appeler save() : dans une méthode @Transactional, Hibernate
+     * détecte tout seul que l'objet a changé et fait l'UPDATE à la fin ("dirty checking").
+     * </p>
+     *
+     * @param id   id de l'utilisateur connecté
+     * @param form les nouvelles valeurs
+     * @return l'utilisateur public mis à jour (le pseudo a pu changer, il faut rafraîchir la session)
+     */
+    @Transactional
+    public UtilisateurPublic modifierParametres(Long id, ParametresForm form) {
+        Utilisateur u = getUtilisateur(id);
+        u.setNom(form.getNom().trim());
+        u.setAdresse(form.getAdresse());
+        u.setTelephone(form.getTelephone());
+
+        // au cas où un vieux compte n'aurait pas de profil
+        if (u.getProfil() == null) {
+            u.setProfil(new Profil());
         }
-
-        return resultat;
-
+        u.getProfil().setBio(form.getBio());
+        u.getProfil().setVille(form.getVille());
+        u.getProfil().setModeVacances(form.isModeVacances());
+        return UtilisateurPublic.depuis(u);
     }
 }

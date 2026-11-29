@@ -168,3 +168,162 @@ a:hover { color: var(--vint-vert-fonce); }
     color: var(--vint-vert-fonce);
 }
 .vint-footer a { color: var(--vint-vert-fonce); }
+
+/* ---------- Auth ---------- */
+.auth-panneau {
+    background: var(--vint-vert);
+    color: #fff;
+    border-radius: 18px 0 0 18px;
+    position: relative;
+    overflow: hidden;
+}
+.auth-panneau::after {  /* la vague en bas */
+    content: "";
+    position: absolute;
+    bottom: -70px;
+    left: -40px;
+    width: 220px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--vint-menthe);
+    opacity: .6;
+}
+.auth-panneau .vint-logo { color: #fff; }
+.auth-carte {
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: 18px;
+    overflow: hidden;
+}
+@media (max-width: 767px) {
+    .auth-panneau { border-radius: 18px 18px 0 0; }
+}
+
+/* ---------- Carte article ---------- */
+.carte-article .carte-titre {
+    color: var(--vint-encre);
+    text-decoration: none;
+    font-size: .92rem;
+}
+.carte-infos { font-size: .78rem; color: var(--vint-gris); }
+.carte-prix { font-weight: 700; margin-top: 2px; }
+
+.btn-coeur {
+    background: none;
+    border: 0;
+    color: var(--vint-gris);
+    font-size: 1.1rem;
+    padding: 0 2px;
+}
+.btn-coeur:hover, .btn-coeur.actif { color: var(--vint-rouge); }
+
+/* la vignette : photo ou étiquette en carton */
+.vignette {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--rayon);
+    overflow: hidden;
+    /* color-mix : on mélange la couleur du vêtement avec du beige pour un fond doux */
+    background: color-mix(in srgb, var(--teinte, #ccc) 28%, #efe9df);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.vignette img { width: 100%; height: 100%; object-fit: cover; }
+
+.etiquette {
+    position: relative;
+    width: 58%;
+    background: var(--vint-papier);
+    border-radius: 6px 6px 6px 6px;
+    padding: 26px 10px 12px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .06);
+    transform: rotate(-4deg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.etiquette-trou {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--teinte, #ccc) 28%, #efe9df);
+}
+.etiquette-type {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 700;
+    color: var(--vint-vert);
+}
+.etiquette-marque { font-size: .75rem; color: var(--vint-gris); text-transform: uppercase; letter-spacing: .06em; }
+.etiquette-taille {
+    margin: 6px auto 0;
+    border: 1px solid var(--vint-encre);
+    border-radius: 4px;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 0 6px;
+}
+
+.badge-vendu {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--vint-encre);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+/* ---------- Fiche article ---------- */
+.fiche-infos dt { font-weight: 500; color: var(--vint-gris); font-size: .9rem; }
+.fiche-infos dd { margin-bottom: .5rem; }
+.pastille-couleur {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .15);
+    vertical-align: -1px;
+    margin-right: 4px;
+}
+.prix-fiche { font-family: "Bricolage Grotesque", sans-serif; font-size: 2rem; font-weight: 700; }
+
+.bloc {
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: var(--rayon);
+    padding: 1.25rem;
+}
+
+/* ---------- Zone de dépôt de photo ---------- */
+.zone-photo {
+    border: 2px dashed var(--vint-bord);
+    border-radius: var(--rayon);
+    background: var(--vint-papier);
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    display: block;
+}
+.zone-photo:hover { border-color: var(--vint-menthe); }
+.zone-photo i { font-size: 2.2rem; color: var(--vint-vert); }
+.zone-photo img { max-height: 220px; max-width: 100%; border-radius: 8px; }
+
+/* ---------- Espace compte ---------- */
+.menu-compte .nav-link {
+    color: var(--vint-encre);
+    border-radius: 8px;
+    padding: .45rem .75rem;
+    font-size: .92rem;
+}
+.menu-compte .nav-link i { margin-right: .4rem; }
+.menu-compte .nav-link:hover { background: var(--vint-sable); }
+.menu-compte .nav-link.actif { background: var(--vint-menthe-clair); color: var(--vint-vert-fonce); font-weight: 700; }

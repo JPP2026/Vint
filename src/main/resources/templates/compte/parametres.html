@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Paramètres')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-3"><aside th:replace="~{fragments/layout :: menuCompte}"></aside></div>
+
+        <section class="col-md-9">
+            <h1 class="h2 mb-4"><i class="bi bi-gear"></i> Paramètres</h1>
+
+            <!-- Un seul formulaire qui modifie Utilisateur et son Profil  -->
+            <form th:action="@{/compte/parametres}" th:object="${parametresForm}" method="post" novalidate>
+                <div class="bloc mb-4">
+                    <h2 class="h5 mb-3">Mon compte</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="nom">Pseudo</label>
+                        <input type="text" th:field="*{nom}" class="form-control"
+                               th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{nom}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" th:value="${moi.email}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="adresse">Adresse de livraison</label>
+                        <input type="text" th:field="*{adresse}" class="form-control" placeholder="N°, rue, code postal, ville">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label" for="telephone">Téléphone</label>
+                        <input type="tel" th:field="*{telephone}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="bloc mb-4">
+                    <h2 class="h5 mb-3">Mon profil public</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="ville">Ville</label>
+                        <input type="text" th:field="*{ville}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="bio">Bio</label>
+                        <textarea th:field="*{bio}" rows="3" class="form-control"
+                                  th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"
+                                  placeholder="Quelques mots sur toi et ton dressing"></textarea>
+                        <div class="invalid-feedback" th:errors="*{bio}"></div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" th:field="*{modeVacances}">
+                        <label class="form-check-label" th:for="${#ids.prev('modeVacances')}">
+                            Mode vacances <span class="small text-muted">(tes articles sont masqués de la boutique)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-vint px-4">Enregistrer</button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

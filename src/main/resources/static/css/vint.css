@@ -200,3 +200,87 @@ a:hover { color: var(--vint-vert-fonce); }
 @media (max-width: 767px) {
     .auth-panneau { border-radius: 18px 18px 0 0; }
 }
+
+/* ---------- Carte article ---------- */
+
+.carte-article .carte-titre {
+    color: var(--vint-encre);
+    text-decoration: none;
+    font-size: .92rem;
+}
+.carte-infos { font-size: .78rem; color: var(--vint-gris); }
+.carte-prix { font-weight: 700; margin-top: 2px; }
+
+.btn-coeur {
+    background: none;
+    border: 0;
+    color: var(--vint-gris);
+    font-size: 1.1rem;
+    padding: 0 2px;
+}
+.btn-coeur:hover, .btn-coeur.actif { color: var(--vint-rouge); }
+
+/* la vignette : photo ou étiquette en carton */
+.vignette {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--rayon);
+    overflow: hidden;
+    /* color-mix : on mélange la couleur du vêtement avec du beige pour le fond */
+    background: color-mix(in srgb, var(--teinte, #ccc) 28%, #efe9df);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.vignette img { width: 100%; height: 100%; object-fit: cover; }
+
+.etiquette {
+    position: relative;
+    width: 58%;
+    background: var(--vint-papier);
+    border-radius: 6px 6px 6px 6px;
+    padding: 26px 10px 12px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .06);
+    transform: rotate(-4deg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.etiquette-trou {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--teinte, #ccc) 28%, #efe9df);
+}
+.etiquette-type {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 700;
+    color: var(--vint-vert);
+}
+.etiquette-marque { font-size: .75rem; color: var(--vint-gris); text-transform: uppercase; letter-spacing: .06em; }
+.etiquette-taille {
+    margin: 6px auto 0;
+    border: 1px solid var(--vint-encre);
+    border-radius: 4px;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 0 6px;
+}
+
+.badge-vendu {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--vint-encre);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+}

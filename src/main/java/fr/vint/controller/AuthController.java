@@ -1,6 +1,7 @@
 package fr.vint.controller;
 
 import fr.vint.config.ConnexionInterceptor;
+import fr.vint.dto.ConnexionDTO;
 import fr.vint.dto.InscriptionDTO;
 import fr.vint.dto.UtilisateurPublic;
 import fr.vint.exception.VintException;

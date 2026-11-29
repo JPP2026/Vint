@@ -8,6 +8,8 @@
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/config/ConnexionInterceptor.java
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/config/WebConfig.java
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/controller/AccueilController.java
+/home/justine/JEE/projet/Vint/src/main/java/fr/vint/controller/AuthController.java
+/home/justine/JEE/projet/Vint/src/main/java/fr/vint/controller/ModeleGlobalAdvice.java
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/dto/ConnexionDTO.java
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/dto/InscriptionDTO.java
 /home/justine/JEE/projet/Vint/src/main/java/fr/vint/dto/UtilisateurPublic.java

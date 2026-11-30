@@ -322,11 +322,7 @@ a:hover { color: var(--vint-vert-fonce); }
 .zone-photo i { font-size: 2.2rem; color: var(--vint-vert); }
 .zone-photo img { max-height: 220px; max-width: 100%; border-radius: 8px; }
 
-<<<<<<< HEAD
-/* Espace compte */
-=======
 /* ---------- Espace compte ---------- */
->>>>>>> origin/main
 .menu-compte .nav-link {
     color: var(--vint-encre);
     border-radius: 8px;
@@ -336,9 +332,8 @@ a:hover { color: var(--vint-vert-fonce); }
 .menu-compte .nav-link i { margin-right: .4rem; }
 .menu-compte .nav-link:hover { background: var(--vint-sable); }
 .menu-compte .nav-link.actif { background: var(--vint-menthe-clair); color: var(--vint-vert-fonce); font-weight: 700; }
-<<<<<<< HEAD
 
-/* Boutique */
+/* ---------- Boutique ---------- */
 .filtres {
     background: var(--vint-papier);
     border: 1px solid var(--vint-bord);
@@ -346,5 +341,16 @@ a:hover { color: var(--vint-vert-fonce); }
     padding: 1rem;
 }
 .filtres .form-label { font-size: .8rem; font-weight: 700; color: var(--vint-gris); margin-bottom: .2rem; }
-=======
->>>>>>> origin/main
+
+/* ---------- Lignes d'articles (mes annonces, panier, commandes) ---------- */
+.ligne-commande {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+.ligne-commande .vignette { width: 72px; flex-shrink: 0; }
+.ligne-commande .etiquette { padding: 14px 4px 6px; width: 80%; }
+.ligne-commande .etiquette-marque,
+.ligne-commande .etiquette-taille { display: none; }
+.ligne-commande .etiquette-type { font-size: .65rem; }
+.ligne-commande .etiquette-trou { width: 6px; height: 6px; top: 5px; margin-left: -3px; }

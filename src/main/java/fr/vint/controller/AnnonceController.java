@@ -168,7 +168,7 @@ public class AnnonceController {
     }
 
     /**
-     * Cette fonction sret a mettre dans le modèle les valeurs des listes déroulantes du formulaire.
+     * Cette fonction sert a mettre dans le modèle les valeurs des listes déroulantes du formulaire.
      * @param model le modèle
      */
     private void ajouterListes(Model model) {

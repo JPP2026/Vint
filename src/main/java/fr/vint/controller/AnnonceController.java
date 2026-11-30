@@ -118,6 +118,56 @@ public class AnnonceController {
     }
 
     /**
+     * formulaire pré-rempli
+     * @param id id de l'annonce
+     * @param moi utilisateur connecté
+     * @param model le modèle
+     * @param flash messages flash
+     * @return la vue annonce/formulaire, ou redirection si pas le droit
+     */
+    @GetMapping("/annonces/{id}/modifier")
+    public String formulaireModification(@PathVariable Long id, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model, RedirectAttributes flash) {
+        Annonce annonce = annonceService.getAnnonce(id);
+        if (!annonce.appartientA(moi.getId())) {
+            flash.addFlashAttribute("erreur", "Tu ne peux modifier que tes propres annonces");
+            return "redirect:/annonces/" + id;
+        }
+        model.addAttribute("annonceForm", AnnonceForm.depuis(annonce));
+        model.addAttribute("annonceId", id);
+        model.addAttribute("photoActuelle", annonce.getPhoto());
+        ajouterListes(model);
+        return "annonce/formulaire";
+    }
+
+    /**
+     * enregistre les modifications
+     * @param id id de l'annonce
+     * @param form nouvelles valeurs
+     * @param erreurs résultat de la validation
+     * @param photo nouvelle photo
+     * @param moi utilisateur connecté
+     * @param model le modèle
+     * @param flash messages flash
+     * @return redirection vers la fiche, ou le formulaire s'il y a des erreurs de saisie
+     */
+    @PostMapping("/annonces/{id}/modifier")
+    public String modifier(@PathVariable Long id, @Valid @ModelAttribute("annonceForm") AnnonceForm form, BindingResult erreurs, @RequestParam(required = false) MultipartFile photo,
+                           @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model, RedirectAttributes flash) {
+        if (erreurs.hasErrors()) {
+            model.addAttribute("annonceId", id);
+            ajouterListes(model);
+            return "annonce/formulaire";
+        }
+        try {
+            annonceService.modifier(id, moi.getId(), form, photo);
+            flash.addFlashAttribute("succes", "Annonce mise à jour");
+        } catch (VintException e) {
+            flash.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/annonces/" + id;
+    }
+
+    /**
      * Cette fonction sret a mettre dans le modèle les valeurs des listes déroulantes du formulaire.
      * @param model le modèle
      */

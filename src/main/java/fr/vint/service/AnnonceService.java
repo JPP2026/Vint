@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.domain.Sort;
+import fr.vint.exception.VintException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -123,8 +124,7 @@ public class AnnonceService {
      */
     @Transactional(readOnly = true)
     public List<Annonce> annoncesDisponiblesDuVendeur(Long vendeurId) {
-        return annonceRepository.findByVendeurAndStatutOrderByDatePublicationDesc(
-                trouverVendeur(vendeurId), StatutAnnonce.DISPONIBLE);
+        return annonceRepository.findByVendeurAndStatutOrderByDatePublicationDesc(trouverVendeur(vendeurId), StatutAnnonce.DISPONIBLE);
     }
 
     /**
@@ -144,11 +144,61 @@ public class AnnonceService {
     }
 
     /**
+     * Fct qui permet de modifier une annonce
+     * @param annonceId id de l'annonce
+     * @param vendeurId id de l'utilisateur connecté
+     * @param form nouvelles valeurs
+     * @param photo nouvelle photo
+     * @return l'annonce modifiée
+     * @throws VintException si ce n'est pas son annonce, si elle est vendue ou si la photo pose problème
+     */
+    @Transactional
+    public Annonce modifier(Long annonceId, Long vendeurId, AnnonceForm form, MultipartFile photo) {
+        Annonce annonce = getAnnonce(annonceId);
+        verifierProprietaire(annonce, vendeurId);
+        return appliquerModification(annonce, form, photo);
+    }
+
+    /**
+     * Fct qui applique les modifications à l'annonce
+     * @param annonce l'annonce à modifier
+     * @param form nouvelles valeurs
+     * @param photo nouvelle photo ou null
+     * @return l'annonce modifiée
+     */
+    private Annonce appliquerModification(Annonce annonce, AnnonceForm form, MultipartFile photo) {
+        if (annonce.getStatut() == StatutAnnonce.VENDUE) {
+            throw new VintException("Cet article est déjà vendu, il ne peut plus être modifié");
+        }
+        form.copierDans(annonce);
+
+        // si une nouvelle photo est envoyée on remplace l'ancienne et on supprime le vieux fichier
+        String nouvellePhoto = stockageImageService.enregistrer(photo);
+        if (nouvellePhoto != null) {
+            stockageImageService.supprimer(annonce.getPhoto());
+            annonce.setPhoto(nouvellePhoto);
+        }
+        return annonce; 
+    }
+
+    /**
      * Retrouve le vendeur ou lève une erreur
      * @param vendeurId id du vendeur
      * @return l'utilisateur
      */
     private Utilisateur trouverVendeur(Long vendeurId) {
         return utilisateurRepository.findById(vendeurId).orElseThrow(() -> new RessourceIntrouvableException("Vendeur " + vendeurId + " introuvable"));
+    }
+
+    /**
+     * Fct qui vérifie que l'utilisateur connecté est bien le vendeur de l'annonce
+     * @param annonce l'annonce
+     * @param vendeurId id de l'utilisateur connecté
+     * @throws VintException sinon
+     */
+    private void verifierProprietaire(Annonce annonce, Long vendeurId) {
+        if (!annonce.appartientA(vendeurId)) {
+            throw new VintException("Tu ne peux modifier que tes propres annonces");
+        }
     }
 }

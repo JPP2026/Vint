@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${vendeur.nom})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <!-- En-tête du profil : infos de Utilisateur + Profil -->
+    <section class="bloc d-flex flex-wrap align-items-center gap-4 mb-4">
+        <span class="vint-avatar vint-avatar-lg" th:text="${#strings.toUpperCase(#strings.substring(vendeur.nom, 0, 1))}">C</span>
+        <div class="flex-grow-1">
+            <h1 class="h2 mb-1" th:text="${vendeur.nom}">Camille</h1>
+            <div class="small text-muted mb-2">
+                <span th:if="${vendeur.profil?.ville}"><i class="bi bi-geo-alt"></i> <span th:text="${vendeur.profil.ville}">Nantes</span> · </span>
+                membre depuis <span th:text="${#temporals.format(vendeur.dateInscription, 'MMMM yyyy')}">avril 2026</span>
+            </div>
+            <div>
+                <span th:replace="~{fragments/layout :: etoiles(${note})}"></span>
+                <span class="small ms-1" th:if="${note > 0}" th:text="${note} + '/5'">4.5/5</span>
+                <span class="small text-muted"> (<span th:text="${#lists.size(vendeur.avisRecus)}">3</span> avis)</span>
+            </div>
+            <p th:if="${vendeur.profil?.bio}" class="mt-2 mb-0" th:text="${vendeur.profil.bio}">Bio</p>
+        </div>
+        <span th:if="${vendeur.estEnVacances()}" class="badge text-bg-warning">En vacances</span>
+    </section>
+
+    <div class="row g-4">
+        <section class="col-12">
+            <h2 class="h5 mb-3">Dressing (<span th:text="${#lists.size(annonces)}">4</span>)</h2>
+            <p th:if="${#lists.isEmpty(annonces)}" class="text-muted">Aucun article en vente.</p>
+            <div class="row g-4">
+                <div class="col-6 col-md-4" th:each="a : ${annonces}">
+                    <article th:replace="~{fragments/layout :: carte(${a})}"></article>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

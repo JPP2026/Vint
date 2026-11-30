@@ -20,3 +20,6 @@ data/*.lock.db
 
 uploads/*
 !uploads/.gitkeep
+
+#fichiers provenant de Rstudio 
+.Rhistory

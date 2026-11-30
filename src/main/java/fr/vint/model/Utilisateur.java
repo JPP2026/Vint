@@ -1,6 +1,10 @@
 package fr.vint.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashSet;
+import java.util.Set;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +67,17 @@ public class Utilisateur {
     @OrderBy("dateCommande DESC")
     private List<Commande> commandes = new ArrayList<>();
 
+    /** One-to-Many : les avis que les acheteurs ont laissés sur ce vendeur */
+    @OneToMany(mappedBy = "vendeur")
+    @OrderBy("dateAvis DESC")
+    private List<Avis> avisRecus = new ArrayList<>();
+
+    /**
+     * Many-to-Many : les annonces mises en favori par cet utilisateur
+     */
+    @ManyToMany
+    @JoinTable(name = "favoris",joinColumns = @JoinColumn(name = "utilisateur_id"),inverseJoinColumns = @JoinColumn(name = "annonce_id"))
+    private Set<Annonce> favoris = new HashSet<>();
 
     /**
      * Constructeur vide pour JPA
@@ -73,8 +88,8 @@ public class Utilisateur {
     /**
      * Constructeur pour créer un utilisateur à l'inscription
      *
-     * @param nom        pseudo
-     * @param email      email 
+     * @param nom pseudo
+     * @param email email 
      * @param motDePasse mot de passe hashé
      */
     public Utilisateur(String nom, String email, String motDePasse) {
@@ -92,6 +107,53 @@ public class Utilisateur {
      */
     public boolean estEnVacances() {
         return profil != null && profil.isModeVacances();
+    }
+
+    /**
+     * Fct qui permet d'ajouter une annonce aux favoris
+     * Set donc pas de doublon
+     * @param annonce l'annonce à ajouter
+     */
+    public void ajouterFavori(Annonce annonce) {
+        favoris.add(annonce);
+        annonce.getFans().add(this); // met à jour l'autre côté de la relation
+    }
+
+    /**
+     * Fct qui permet de retirer une annonce des favoris
+     * @param annonce l'annonce à retirer
+     */
+    public void retirerFavori(Annonce annonce) {
+        favoris.remove(annonce);
+        annonce.getFans().remove(this);
+    }
+
+    /**
+     * Fct qui permet de savoir si l'annonce est dans les favoris
+     * @param annonce l'annonce à tester
+     * @return true si elle est en favori
+     */
+    public boolean aEnFavori(Annonce annonce) {
+        return favoris.contains(annonce);
+    }
+
+    /**
+     * Calcule la note moyenne du vendeur à partir des avis reçus
+     *
+     * @return la moyenne entre 1 et 5, ou 0 s'il n'a pas encore d'avis
+     */
+    public double calculerNote() {
+        if (avisRecus.isEmpty()) {
+            return 0;
+        }
+        double somme = 0;
+        for (Avis avis : avisRecus) {
+            somme += avis.getNote();
+        }
+        // BigDecimal pour arrondir proprement (4.666 -> 4.7)
+        return BigDecimal.valueOf(somme / avisRecus.size())
+                .setScale(1, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     // ---------- Getters / Setters ---------------
@@ -211,5 +273,25 @@ public class Utilisateur {
     /** @param commandes les commandes */
     public void setCommandes(List<Commande> commandes) {
         this.commandes = commandes;
+    }
+
+    /** @return les favoris */
+    public Set<Annonce> getFavoris() {
+        return favoris;
+    }
+
+    /** @param favoris les favoris */
+    public void setFavoris(Set<Annonce> favoris) {
+        this.favoris = favoris;
+    }
+
+    /** @return les avis reçus en tant que vendeur */
+    public List<Avis> getAvisRecus() {
+        return avisRecus;
+    }
+
+    /** @param avisRecus les avis reçus */
+    public void setAvisRecus(List<Avis> avisRecus) {
+        this.avisRecus = avisRecus;
     }
 }

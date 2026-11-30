@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accueil')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <!-- Bandeau d'accueil -->
+    <section class="p-5 text-center" style="background:var(--vint-papier);border-radius:18px">
+        <h1>Donne une seconde vie à tes vêtements</h1>
+        <p class="mt-3 mb-4">Achète, vends, recycle en toute simplicité sur Vint.</p>
+        <a th:href="@{/register}" class="btn btn-vint px-4">Créer un compte</a>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

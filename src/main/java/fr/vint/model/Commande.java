@@ -55,6 +55,12 @@ public class Commande {
     /** Copie de l'adresse de l'acheteur au moment de la commande */
     private String adresseLivraison;
 
+    /**
+     * Avis laissé par l'acheteur sur cette commande */
+    @OneToOne(mappedBy = "commande")
+    private Avis avis;
+
+
     /** Constructeur vide pour JPA */
     public Commande() {
     }
@@ -115,6 +121,15 @@ public class Commande {
      */
     public boolean etapeAtteinte(StatutCommande etape) {
         return statut.ordinal() >= etape.ordinal();
+    }
+
+    /**
+     * avis possible une fois la commande livrée
+     *
+     * @return true si on peut afficher le formulaire d'avis
+     */
+    public boolean peutEtreNotee() {
+        return statut == StatutCommande.LIVREE && avis == null;
     }
 
     // -------------------- Getters / Setters --------------------
@@ -207,5 +222,15 @@ public class Commande {
     /** @param adresseLivraison l'adresse de livraison */
     public void setAdresseLivraison(String adresseLivraison) {
         this.adresseLivraison = adresseLivraison;
+    }
+
+    /** @return l'avis (null s'il n'y en a pas encore) */
+    public Avis getAvis() {
+        return avis;
+    }
+
+    /** @param avis l'avis */
+    public void setAvis(Avis avis) {
+        this.avis = avis;
     }
 }

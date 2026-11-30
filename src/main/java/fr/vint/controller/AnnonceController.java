@@ -13,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -30,6 +31,30 @@ public class AnnonceController {
      */
     public AnnonceController(AnnonceService annonceService) {
         this.annonceService = annonceService;
+    }
+
+    /**
+     * Affiche la boutique avec les annonces correspondant aux filtres choisis
+     * Les filtres sont facultatifs et leurs valeurs sont conservées sur la page après la recherche
+     * @param q texte recherché
+     * @param type catégorie
+     * @param taille taille
+     * @param prixMax prix maximum
+     * @param tri ordre de tri
+     * @param model le modèle
+     * @return la vue annonce/boutique
+     */
+    @GetMapping("/boutique")
+    public String boutique(@RequestParam(required = false) String q, @RequestParam(required = false) TypeVetement type, @RequestParam(required = false) TailleVetement taille, @RequestParam(required = false) BigDecimal prixMax, @RequestParam(defaultValue = "recent") String tri, Model model) {
+        model.addAttribute("annonces", annonceService.rechercher(q, type, taille, prixMax, tri));
+        // on renvoie les filtres à la vue pour garder les champs remplis
+        model.addAttribute("q", q);
+        model.addAttribute("typeChoisi", type);
+        model.addAttribute("tailleChoisie", taille);
+        model.addAttribute("prixMax", prixMax);
+        model.addAttribute("tri", tri);
+        model.addAttribute("tailles", TailleVetement.values());
+        return "annonce/boutique";
     }
 
     /**

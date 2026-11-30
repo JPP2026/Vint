@@ -8,7 +8,9 @@ import fr.vint.repository.UtilisateurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.domain.Sort;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -16,6 +18,9 @@ import java.util.List;
  */
 @Service
 public class AnnonceService {
+
+    /** Prix max utilisé quand l'utilisateur ne remplit pas le filtre */
+    private static final BigDecimal PRIX_MAX_DEFAUT = new BigDecimal("1000000");
 
     private final AnnonceRepository annonceRepository;
     private final UtilisateurRepository utilisateurRepository;
@@ -31,6 +36,63 @@ public class AnnonceService {
         this.annonceRepository = annonceRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.stockageImageService = stockageImageService;
+    }
+
+    /**
+     * Fct qui permet de rechercher des annonces pour la boutique
+     * @param recherche texte libre
+     * @param type catégorie
+     * @param taille taille
+     * @param prixMax prix max
+     * @param tri "recent", "prix-asc" ou "prix-desc"
+     * @return les annonces trouvées
+     */
+    @Transactional(readOnly = true)
+    public List<Annonce> rechercher(String recherche, TypeVetement type, TailleVetement taille,BigDecimal prixMax, String tri) {
+        String texte;
+        if (recherche == null) {
+            texte = "";
+        } else {
+            texte = recherche.trim();
+        }
+
+        List<TypeVetement> types;
+        if (type == null) {
+            types = List.of(TypeVetement.values());
+        } else {
+            types = List.of(type);
+        }
+
+        List<TailleVetement> tailles;
+        if (taille == null) {
+            tailles = List.of(TailleVetement.values());
+        } else {
+            tailles = List.of(taille);
+        }
+
+        BigDecimal max;
+        if (prixMax == null) {
+            max = PRIX_MAX_DEFAUT;
+        } else {
+            max = prixMax;
+        }
+
+        return annonceRepository.rechercher(texte, types, tailles, max, construireTri(tri));
+    }
+
+    /**
+     * Fct qui transforme l'option "Trier par" en objet Sort
+     * @param tri le code du tri
+     * @return le Sort correspondant
+     */
+    private Sort construireTri(String tri) {
+        if ("prix-asc".equals(tri)) {
+            return Sort.by("prix").ascending();
+        }
+        if ("prix-desc".equals(tri)) {
+            return Sort.by("prix").descending();
+        }
+        return Sort.by("datePublication").descending();
     }
 
     /**

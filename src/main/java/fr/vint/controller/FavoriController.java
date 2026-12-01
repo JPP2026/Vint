@@ -25,7 +25,7 @@ public class FavoriController {
     }
 
     /**
-     * POST /favoris/{annonceId} : clic sur le cœur va ajouter ou retirer le favori puis renvoie sur la page où était l'utilisateur
+     * Clic sur le cœur va ajouter ou retirer le favori puis renvoie sur la page où était l'utilisateur
      *
      * @param annonceId id de l'annonce
      * @param moi utilisateur connecté
@@ -41,5 +41,18 @@ public class FavoriController {
             flash.addFlashAttribute("erreur", e.getMessage());
         }
         return Redirections.versPagePrecedente(referer, "/annonces/" + annonceId);
+    }
+
+    /**
+     * GET /compte/favoris : la page "Mes favoris"
+     * @param moi utilisateur connecté
+     * @param model le modèle
+     * @return la vue compte/favoris
+     */
+    @GetMapping("/compte/favoris")
+    public String mesFavoris(@SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model) {
+        model.addAttribute("favoris", utilisateurService.getFavoris(moi.getId()));
+        model.addAttribute("menuActif", "favoris");
+        return "compte/favoris";
     }
 }

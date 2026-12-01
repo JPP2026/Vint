@@ -16,6 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import fr.vint.dto.ParametresForm;
+import fr.vint.model.Annonce;
+import java.util.Comparator;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Logique métier autour des utilisateurs : inscription, connexion,modification du profil et gestion des favoris
@@ -156,5 +161,52 @@ public class UtilisateurService {
         u.getProfil().setVille(form.getVille());
         u.getProfil().setModeVacances(form.isModeVacances());
         return UtilisateurPublic.depuis(u);
+    }
+
+    /**
+     * Fct qui permet d'ajouter l'annonce aux favoris si elle n'y est pas sinon ça l'enlève
+     *
+     * @param utilisateurId id de l'utilisateur connecté
+     * @param annonceId id de l'annonce
+     * @return true si l'annonce est maintenant en favori, false si elle a été retirée
+     * @throws VintException si on essaie de mettre sa propre annonce en favori
+     */
+    @Transactional
+    public boolean basculerFavori(Long utilisateurId, Long annonceId) {
+        Utilisateur u = getUtilisateur(utilisateurId);
+        Annonce a = annonceRepository.findById(annonceId).orElseThrow(() -> new RessourceIntrouvableException("Annonce introuvable"));
+
+        if (a.appartientA(utilisateurId)) {
+            throw new VintException("Tu ne peux pas mettre ton propre article en favori");
+        }
+        if (u.aEnFavori(a)) {
+            u.retirerFavori(a);
+            return false;
+        }
+        u.ajouterFavori(a);
+        return true;
+    }
+
+    /**
+     * Liste les favoris d'un utilisateur triés par date de publication
+     *
+     * @param utilisateurId id de l'utilisateur
+     * @return la liste des annonces favorites
+     */
+    @Transactional(readOnly = true)
+    public List<Annonce> getFavoris(Long utilisateurId) {
+        return getUtilisateur(utilisateurId).getFavoris().stream().sorted(Comparator.comparing(Annonce::getDatePublication).reversed()).toList();
+    }
+
+    /**
+     * Récupère juste les ids des favoris
+     * Sert dans les vues pour afficher le cœur plein ou vide sur chaque carte
+     *
+     * @param utilisateurId id de l'utilisateur
+     * @return l'ensemble des ids des annonces favorites
+     */
+    @Transactional(readOnly = true)
+    public Set<Long> getIdsFavoris(Long utilisateurId) {
+        return getUtilisateur(utilisateurId).getFavoris().stream().map(Annonce::getId).collect(Collectors.toSet());
     }
 }

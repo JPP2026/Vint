@@ -18,14 +18,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PanierController {
 
     private final PanierService panierService;
+    private final CommandeService commandeService;
     private final UtilisateurService utilisateurService;
 
     /**
      * @param panierService      service panier
+     * @param commandeService    service commandes
      * @param utilisateurService service utilisateurs (pour l'adresse)
      */
-    public PanierController(PanierService panierService, UtilisateurService utilisateurService) {
+    public PanierController(PanierService panierService, CommandeService commandeService, UtilisateurService utilisateurService) {
         this.panierService = panierService;
+        this.commandeService = commandeService;
         this.utilisateurService = utilisateurService;
     }
 
@@ -37,8 +40,7 @@ public class PanierController {
      * @return la vue panier
      */
     @GetMapping
-    public String afficher(@SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi,
-                           Model model) {
+    public String afficher(@SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model) {
         model.addAttribute("panier", panierService.getPanier(moi.getId()));
         model.addAttribute("adresse", utilisateurService.getUtilisateur(moi.getId()).getAdresse());
         return "panier";
@@ -53,9 +55,7 @@ public class PanierController {
      * @return redirection vers la fiche de l'article
      */
     @PostMapping("/ajouter/{annonceId}")
-    public String ajouter(@PathVariable Long annonceId,
-                          @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi,
-                          RedirectAttributes flash) {
+    public String ajouter(@PathVariable Long annonceId, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, RedirectAttributes flash) {
         try {
             panierService.ajouter(moi.getId(), annonceId);
             flash.addFlashAttribute("succes", "Article ajouté au panier");
@@ -73,9 +73,28 @@ public class PanierController {
      * @return redirection vers le panier
      */
     @PostMapping("/retirer/{annonceId}")
-    public String retirer(@PathVariable Long annonceId,
-                          @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi) {
+    public String retirer(@PathVariable Long annonceId, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi) {
         panierService.retirer(moi.getId(), annonceId);
         return "redirect:/panier";
+    }
+
+    /**
+     * Crée une commande par vendeur et vide le panier
+     *
+     * @param moi   utilisateur connecté
+     * @param flash messages flash
+     * @return redirection vers "Mes commandes" si ok, sinon vers le panier avec l'erreur
+     */
+    @PostMapping("/commander")
+    public String commander(@SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, RedirectAttributes flash) {
+        try {
+            List<Commande> commandes = commandeService.passerCommande(moi.getId());
+            String message = commandes.size() == 1 ? "Commande validée, merci !" : "Merci ! Ton panier a été découpé en " + commandes.size() + " commandes (une par vendeur)";
+            flash.addFlashAttribute("succes", message);
+            return "redirect:/compte/commandes";
+        } catch (VintException e) {
+            flash.addFlashAttribute("erreur", e.getMessage());
+            return "redirect:/panier";
+        }
     }
 }

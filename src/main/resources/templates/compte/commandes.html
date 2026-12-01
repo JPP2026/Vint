@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes commandes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-3"><aside th:replace="~{fragments/layout :: menuCompte}"></aside></div>
+
+        <section class="col-md-9">
+            <h1 class="h2 mb-4"><i class="bi bi-box-seam"></i> Mes commandes</h1>
+
+            <div th:if="${#lists.isEmpty(commandes)}" class="bloc text-center py-5">
+                <p class="mb-0">Tu n'as encore rien acheté.</p>
+            </div>
+
+            <div th:each="c : ${commandes}" class="bloc mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <span class="fw-bold">Commande n°<span th:text="${c.id}">12</span></span>
+                        <span class="small text-muted"> · passée le <span th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy')}">12/04/2026</span>
+                        · vendeur <a th:href="@{/vendeurs/{id}(id=${c.vendeur.id})}" th:text="${c.vendeur.nom}">Camille</a></span>
+                    </div>
+                    <span class="fw-bold" th:text="${#numbers.formatDecimal(c.total, 1, 2, 'COMMA')} + ' €'">28,99 €</span>
+                </div>
+
+                <ol th:replace="~{fragments/layout :: frise(${c}, ${etapes})}"></ol>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="small text-muted text-truncate">
+                        <span th:each="a, iter : ${c.annonces}" th:text="${a.titre} + (${!iter.last} ? ', ' : '')">Pull</span>
+                    </div>
+                    <a th:href="@{/compte/commandes/{id}(id=${c.id})}" class="btn btn-sm btn-vint-contour text-nowrap">
+                        <span th:text="${c.peutEtreNotee()} ? 'Laisser un avis' : 'Voir le détail'">Voir le détail</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

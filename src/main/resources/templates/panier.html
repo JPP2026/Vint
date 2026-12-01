@@ -69,6 +69,13 @@
                     </span>
                 </p>
 
+                <form th:action="@{/panier/commander}" method="post">
+                    <button type="submit" class="btn btn-vint w-100 py-2">Passer commande</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0" th:if="${panier.nombreVendeurs > 1}">
+                    Tes articles viennent de plusieurs vendeurs : une commande sera créée pour chacun.
+                </p>
+
             </div>
         </aside>
     </div>

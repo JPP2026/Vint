@@ -149,6 +149,13 @@
     </nav>
 </aside>
 
+<!--  Frise de suivi d'une commande (Passée → Livrée) -->
+<ol th:fragment="frise(commande, etapes)" class="frise">
+    <li th:each="e : ${etapes}" th:classappend="${commande.etapeAtteinte(e)} ? 'atteinte'">
+        <span class="frise-point"></span>
+        <span class="frise-label" th:text="${e.libelle}">Commande passée</span>
+    </li>
+</ol>
 
 <!--  Étoiles pour une note de 0 à 5  -->
 <span th:fragment="etoiles(note)" class="etoiles" th:title="${note} + '/5'">

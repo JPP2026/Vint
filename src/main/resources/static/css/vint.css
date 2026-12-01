@@ -354,3 +354,42 @@ a:hover { color: var(--vint-vert-fonce); }
 .ligne-commande .etiquette-taille { display: none; }
 .ligne-commande .etiquette-type { font-size: .65rem; }
 .ligne-commande .etiquette-trou { width: 6px; height: 6px; top: 5px; margin-left: -3px; }
+
+/* ---------- Frise de suivi ---------- */
+.frise {
+    list-style: none;
+    display: flex;
+    padding: 0;
+    margin: 1rem 0;
+}
+.frise li {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    font-size: .78rem;
+    color: var(--vint-gris);
+}
+.frise li::before {   /* le trait entre deux points */
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--vint-bord);
+}
+.frise li:first-child::before { display: none; }
+.frise li.atteinte::before { background: var(--vint-vert); }
+.frise-point {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: 0 auto 4px;
+    border-radius: 50%;
+    border: 2px solid var(--vint-bord);
+    background: var(--vint-papier);
+}
+.frise li.atteinte { color: var(--vint-vert); font-weight: 700; }
+.frise li.atteinte .frise-point { border-color: var(--vint-vert); background: var(--vint-vert); }

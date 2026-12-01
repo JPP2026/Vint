@@ -6,6 +6,9 @@ import fr.vint.model.TypeVetement;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import fr.vint.service.PanierService;
+import fr.vint.service.UtilisateurService;
+import java.util.Set;
 
 /**
  * Ajoute automatiquement des données dans le modèle de toutes les pages du site
@@ -14,12 +17,17 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 public class ModeleGlobalAdvice {
 
     private final PanierService panierService;
+    private final UtilisateurService utilisateurService;
 
     /**
+     * Constructeur ModeleGlobalAdvice
+     *
      * @param panierService service panier
+     * @param utilisateurService service utilisateur
      */
-    public ModeleGlobalAdvice(PanierService panierService) {
+    public ModeleGlobalAdvice(PanierService panierService, UtilisateurService utilisateurService) {
         this.panierService = panierService;
+        this.utilisateurService = utilisateurService;
     }
 
     /**
@@ -56,5 +64,19 @@ public class ModeleGlobalAdvice {
             @SessionAttribute(name = ConnexionInterceptor.UTILISATEUR_SESSION, required = false)
             UtilisateurPublic utilisateur) {
         return utilisateur == null ? 0 : panierService.compterArticles(utilisateur.getId());
+    }
+
+    /**
+     * Les id des annonces en favori pour afficher le cœur plein sur les cartes
+     * @param utilisateur l'utilisateur en session
+     * @return les ids 
+     */
+    @ModelAttribute("idsFavoris")
+    public Set<Long> idsFavoris(@SessionAttribute(name = ConnexionInterceptor.UTILISATEUR_SESSION, required = false) UtilisateurPublic utilisateur) {
+        if (utilisateur == null) {
+            return Set.of();
+        } else {
+            return utilisateurService.getIdsFavoris(utilisateur.getId());
+        }
     }
 }

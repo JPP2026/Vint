@@ -114,6 +114,15 @@
             </div>
             <div class="carte-prix" th:text="${#numbers.formatDecimal(a.prix, 1, 2, 'COMMA')} + ' €'">25,00 €</div>
         </div>
+        <!-- Formulaire POST pour ajouter/retirer des favoris -->
+        <form th:unless="${moi != null and a.vendeur.id == moi.id}"
+              th:action="@{/favoris/{id}(id=${a.id})}" method="post" class="flex-shrink-0">
+            <button type="submit" class="btn-coeur"
+                    th:classappend="${idsFavoris.contains(a.id)} ? 'actif'"
+                    th:title="${idsFavoris.contains(a.id)} ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+                <i class="bi" th:classappend="${idsFavoris.contains(a.id)} ? 'bi-heart-fill' : 'bi-heart'"></i>
+            </button>
+        </form>
     </div>
 </article>
 

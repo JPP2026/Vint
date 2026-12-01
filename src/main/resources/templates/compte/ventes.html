@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes ventes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-3"><aside th:replace="~{fragments/layout :: menuCompte}"></aside></div>
+
+        <section class="col-md-9">
+            <h1 class="h2 mb-4"><i class="bi bi-truck"></i> Mes ventes</h1>
+
+            <div th:if="${#lists.isEmpty(ventes)}" class="bloc text-center py-5">
+                <p class="mb-0">Aucune vente pour l'instant. Patience !</p>
+            </div>
+
+            <div th:each="c : ${ventes}" class="bloc mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <span class="fw-bold">Commande n°<span th:text="${c.id}">12</span></span>
+                        <span class="small text-muted"> · achetée par <span th:text="${c.acheteur.nom}">Léa</span>
+                        le <span th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy')}">12/04/2026</span></span>
+                    </div>
+                    <span class="fw-bold" th:text="${#numbers.formatDecimal(c.montantArticles, 1, 2, 'COMMA')} + ' €'">25,00 €</span>
+                </div>
+
+                <ol th:replace="~{fragments/layout :: frise(${c}, ${etapes})}"></ol>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="small">
+                        <div class="text-muted">
+                            <span th:each="a, iter : ${c.annonces}" th:text="${a.titre} + (${!iter.last} ? ', ' : '')">Pull</span>
+                        </div>
+                        <div><i class="bi bi-geo-alt"></i> <span th:text="${c.adresseLivraison}">adresse</span></div>
+                    </div>
+                    <!-- bouton pour passer à l'étape suivante, caché quand c'est livré -->
+                    <form th:if="${c.statut.suivant() != null}" th:action="@{/compte/ventes/{id}/avancer(id=${c.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-vint">
+                            Marquer « <span th:text="${c.statut.suivant().libelle}">En préparation</span> »
+                        </button>
+                    </form>
+                    <span th:if="${c.avis != null}" class="small">
+                        Avis reçu : <span th:replace="~{fragments/layout :: etoiles(${c.avis.note})}"></span>
+                    </span>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

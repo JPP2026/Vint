@@ -38,4 +38,38 @@ public class CommandeController {
         model.addAttribute("menuActif", "commandes");
         return "compte/commandes";
     }
+
+    /**
+     * Les commandes à envoyer en tant que vendeur
+     *
+     * @param moi   utilisateur connecté
+     * @param model le modèle
+     * @return la vue compte/ventes
+     */
+    @GetMapping("/ventes")
+    public String mesVentes(@SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model) {
+        model.addAttribute("ventes", commandeService.ventesDuVendeur(moi.getId()));
+        model.addAttribute("etapes", StatutCommande.values());
+        model.addAttribute("menuActif", "ventes");
+        return "compte/ventes";
+    }
+
+    /**
+     * Le vendeur passe la commande à l'étape suivante
+     *
+     * @param id    id de la commande
+     * @param moi   utilisateur connecté
+     * @param flash messages flash
+     * @return redirection vers "Mes ventes"
+     */
+    @PostMapping("/ventes/{id}/avancer")
+    public String avancer(@PathVariable Long id, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, RedirectAttributes flash) {
+        try {
+            var commande = commandeService.avancerStatut(id, moi.getId());
+            flash.addFlashAttribute("succes", "Commande n°" + id + " : " + commande.getStatut().getLibelle().toLowerCase());
+        } catch (VintException e) {
+            flash.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/compte/ventes";
+    }
 }

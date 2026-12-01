@@ -63,6 +63,22 @@
                 <span th:if="${annonce.statut.name() == 'VENDUE'}" class="text-muted">Cet article est vendu.</span>
             </div>
 
+            <div th:unless="${estProprietaire}">
+                <th:block th:if="${annonce.estAchetable()}">
+                    <a th:if="${dansPanier}" th:href="@{/panier}" class="btn btn-vint-contour w-100 py-2 mb-2">
+                        <i class="bi bi-bag-check"></i> Déjà dans ton panier — voir le panier
+                    </a>
+                    <form th:unless="${dansPanier}" th:action="@{/panier/ajouter/{id}(id=${annonce.id})}" method="post">
+                        <button type="submit" class="btn btn-vint w-100 py-2 mb-2"><i class="bi bi-bag-plus"></i> Ajouter au panier</button>
+                    </form>
+                </th:block>
+                <div th:unless="${annonce.estAchetable()}" class="alert vint-alerte vint-alerte-ko">
+                    <span th:if="${annonce.statut.name() == 'VENDUE'}">Cet article a déjà été vendu.</span>
+                    <span th:unless="${annonce.statut.name() == 'VENDUE'}">Le vendeur est en vacances, l'article n'est pas achetable pour le moment.</span>
+                </div>
+                <p class="small text-muted text-center"><i class="bi bi-shield-check"></i> Paiement sécurisé · Livraison 3,99 € par vendeur</p>
+            </div>
+
             <!-- Le vendeur -->
             <a th:href="@{/vendeurs/{id}(id=${annonce.vendeur.id})}" class="bloc d-flex align-items-center gap-3 text-decoration-none mt-3">
                 <span class="vint-avatar" th:text="${#strings.substring(annonce.vendeur.nom, 0, 1).toUpperCase()}">C</span>

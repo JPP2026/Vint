@@ -18,19 +18,21 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Cette class permet de gèré les pages de la boutique et des annonces.
+ * Cette classe permet de gèrer les pages de la boutique et des annonces
  */
 @Controller
 public class AnnonceController {
 
     private final AnnonceService annonceService;
+    private final PanierService panierService;
 
     /**
-     * Constructeur
      * @param annonceService service des annonces
+     * @param panierService  service du panier (pour savoir si l'article y est déjà)
      */
-    public AnnonceController(AnnonceService annonceService) {
+    public AnnonceController(AnnonceService annonceService, PanierService panierService) {
         this.annonceService = annonceService;
+        this.panierService = panierService;
     }
 
     /**
@@ -58,7 +60,7 @@ public class AnnonceController {
     }
 
     /**
-     * GET la fiche détaillée d'un article
+     * la fiche détaillée d'un article
      * @param id id de l'annonce
      * @param moi utilisateur connecté
      * @param model le modèle
@@ -68,6 +70,11 @@ public class AnnonceController {
     public String detail(@PathVariable Long id, @SessionAttribute(name = ConnexionInterceptor.UTILISATEUR_SESSION, required = false) UtilisateurPublic moi, Model model) {
         Annonce annonce = annonceService.getAnnonce(id);
         model.addAttribute("annonce", annonce);
+        boolean dansPanier = false;
+        if (moi != null) {
+            dansPanier = panierService.getPanier(moi.getId()).getAnnonces().contains(annonce);
+        }
+        model.addAttribute("dansPanier", dansPanier);
         model.addAttribute("estProprietaire", moi != null && annonce.appartientA(moi.getId()));
         // quelques autres articles du même vendeur
         List<Annonce> autres = annonceService.annoncesDisponiblesDuVendeur(annonce.getVendeur().getId()).stream().filter(a -> !a.getId().equals(id)).limit(4).toList();
@@ -177,5 +184,24 @@ public class AnnonceController {
         model.addAttribute("couleurs", CouleurVetement.values());
         model.addAttribute("etats", EtatVetement.values());
         model.addAttribute("genres", Genre.values());
+    }
+
+    /**
+     * supprime l'annonce
+     *
+     * @param id    id de l'annonce
+     * @param moi   utilisateur connecté
+     * @param flash messages flash
+     * @return redirection vers "Mes annonces"
+     */
+    @PostMapping("/annonces/{id}/supprimer")
+    public String supprimer(@PathVariable Long id, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, RedirectAttributes flash) {
+        try {
+            annonceService.supprimer(id, moi.getId());
+            flash.addFlashAttribute("succes", "Annonce supprimée");
+        } catch (VintException e) {
+            flash.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/compte/annonces";
     }
 }

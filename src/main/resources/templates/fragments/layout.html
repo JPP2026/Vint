@@ -66,6 +66,7 @@
 
             <a th:href="@{/panier}" class="vint-icone position-relative" title="Panier">
                 <i class="bi bi-bag"></i>
+                <span th:if="${nbPanier > 0}" class="vint-pastille" th:text="${nbPanier}">1</span>
             </a>
         </div>
     </nav>

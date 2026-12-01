@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon panier')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-bag"></i> Mon panier</h1>
+
+    <div th:if="${panier.estVide()}" class="bloc text-center py-5">
+        <p class="mb-3">Ton panier est vide pour l'instant.</p>
+        <a th:href="@{/boutique}" class="btn btn-vint">Aller à la boutique</a>
+    </div>
+
+    <div th:unless="${panier.estVide()}" class="row g-4">
+        <!-- Liste des articles -->
+        <section class="col-lg-8">
+            <div class="bloc">
+                <div th:each="a, iter : ${panier.annonces}"
+                     class="ligne-commande py-3" th:classappend="${!iter.last} ? 'border-bottom'">
+                    <a th:href="@{/annonces/{id}(id=${a.id})}">
+                        <div th:replace="~{fragments/layout :: vignette(${a})}"></div>
+                    </a>
+                    <div class="flex-grow-1 min-w-0">
+                        <a th:href="@{/annonces/{id}(id=${a.id})}" class="fw-bold text-body text-decoration-none"
+                           th:text="${a.titreComplet}">Jean baggy</a>
+                        <div class="small text-muted">
+                            Taille <span th:text="${a.vetement.taille.libelle}">L</span> ·
+                            vendu par <a th:href="@{/vendeurs/{id}(id=${a.vendeur.id})}" th:text="${a.vendeur.nom}">Sami</a>
+                        </div>
+                        <!-- si l'article est devenu indisponible entre temps on prévient -->
+                        <div th:unless="${a.estAchetable()}" class="small text-danger">
+                            Plus disponible, retire-le pour pouvoir commander
+                        </div>
+                    </div>
+                    <div class="fw-bold text-nowrap" th:text="${#numbers.formatDecimal(a.prix, 1, 2, 'COMMA')} + ' €'">32,00 €</div>
+                    <form th:action="@{/panier/retirer/{id}(id=${a.id})}" method="post">
+                        <button type="submit" class="btn-lien-danger" title="Retirer du panier"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+            <a th:href="@{/boutique}" class="d-inline-block mt-3"><i class="bi bi-arrow-left"></i> Continuer mes achats</a>
+        </section>
+
+        <!-- Récapitulatif -->
+        <aside class="col-lg-4">
+            <div class="bloc">
+                <h2 class="h5 mb-3">Récapitulatif</h2>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span>Sous-total (<span th:text="${#lists.size(panier.annonces)}">2</span> article(s))</span>
+                    <span th:text="${#numbers.formatDecimal(panier.sousTotal, 1, 2, 'COMMA')} + ' €'">60,00 €</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span>Livraison (<span th:text="${panier.nombreVendeurs}">1</span> colis × 3,99 €)</span>
+                    <span th:text="${#numbers.formatDecimal(panier.fraisLivraison, 1, 2, 'COMMA')} + ' €'">3,99 €</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                    <span>Total</span>
+                    <span th:text="${#numbers.formatDecimal(panier.total, 1, 2, 'COMMA')} + ' €'">63,99 €</span>
+                </div>
+
+                <p class="small mb-3">
+                    <i class="bi bi-geo-alt"></i>
+                    <span th:if="${adresse != null and !#strings.isEmpty(adresse)}" th:text="${adresse}">12 rue ...</span>
+                    <span th:unless="${adresse != null and !#strings.isEmpty(adresse)}">
+                        Pas d'adresse de livraison : <a th:href="@{/compte/parametres}">ajoute-la ici</a>
+                    </span>
+                </p>
+
+            </div>
+        </aside>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

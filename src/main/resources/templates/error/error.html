@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Page d'erreur générique (500, 400...) utilisée par Spring Boot quand il n'y a pas de template plus précis dans templates/error/ -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erreur')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container py-5 text-center">
+    <p class="vint-logo" style="font-size:5rem" th:text="${status}">500</p>
+    <h1 class="h3">Oups, quelque chose s'est mal passé</h1>
+    <p class="text-muted">Réessaie dans un instant. Si ça continue, préviens-nous.</p>
+    <a th:href="@{/}" class="btn btn-vint mt-2">Retour à l'accueil</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

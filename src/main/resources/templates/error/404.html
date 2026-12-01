@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Spring Boot affiche automatiquement templates/error/404.html quand une page n'existe pas -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Page introuvable')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container py-5 text-center">
+    <p class="vint-logo" style="font-size:5rem">404</p>
+    <h1 class="h3">Ce cintre est vide…</h1>
+    <p class="text-muted">La page ou l'article que tu cherches n'existe pas (ou plus).</p>
+    <a th:href="@{/boutique}" class="btn btn-vint mt-2">Retour à la boutique</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

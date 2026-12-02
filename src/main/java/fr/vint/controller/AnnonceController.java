@@ -6,6 +6,7 @@ import fr.vint.dto.UtilisateurPublic;
 import fr.vint.exception.VintException;
 import fr.vint.model.*;
 import fr.vint.service.AnnonceService;
+import fr.vint.service.PanierService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,8 +14,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.math.BigDecimal;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**

@@ -393,3 +393,64 @@ a:hover { color: var(--vint-vert-fonce); }
 }
 .frise li.atteinte { color: var(--vint-vert); font-weight: 700; }
 .frise li.atteinte .frise-point { border-color: var(--vint-vert); background: var(--vint-vert); }
+
+
+/* Accueil */
+.hero {
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: 18px;
+    overflow: hidden;
+}
+.hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
+
+/* le "portant" de l'accueil, dessiné en CSS avec des cintres */
+.portant {
+    position: relative;
+    height: 100%;
+    min-height: 260px;
+    background: var(--vint-menthe-clair);
+    border-radius: 0 0 0 140px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 46px;
+}
+.portant::before {   /* la barre */
+    content: "";
+    position: absolute;
+    top: 36px;
+    left: 12%;
+    right: 8%;
+    height: 5px;
+    border-radius: 3px;
+    background: #4a5a57;
+}
+.portant .habit {
+    width: 46px;
+    border-radius: 6px 6px 3px 3px;
+    position: relative;
+}
+.portant .habit::before {  /* le crochet du cintre */
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 2px;
+    height: 14px;
+    background: #4a5a57;
+}
+
+.categorie {
+    display: block;
+    background: var(--vint-papier);
+    border: 1px solid var(--vint-bord);
+    border-radius: var(--rayon);
+    padding: 1rem;
+    text-decoration: none;
+    color: var(--vint-encre);
+    transition: border-color .15s;
+}
+.categorie:hover { border-color: var(--vint-menthe); color: var(--vint-encre); }
+.categorie .nb { color: var(--vint-gris); font-size: .85rem; }

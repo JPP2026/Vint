@@ -13,13 +13,11 @@ target/
 .DS_Store
 Thumbs.db
 
-data/vintdb.mv.db
-# On ignore les fichiers temporaires de H2
+# La BDD H2 (data/vintdb.mv.db) n'est pas ignorée
+# Par contre on ignore les fichiers temporaires de H2
 data/*.trace.db
 data/*.lock.db
 
+# Les photos uploadées en local ne vont pas dans git (sauf le .gitkeep)
 uploads/*
 !uploads/.gitkeep
-
-#fichiers provenant de Rstudio 
-.Rhistory

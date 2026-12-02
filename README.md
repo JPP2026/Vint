@@ -3,7 +3,7 @@
 > Restez au présent.
 
 Vint est une appli web de revente de vêtements d'occasion, inspirée de Vinted en version simplifiée.
-Projet du cours Java JEE par **Justine, Pascal et Pacôme**.
+Projet du cours Java JEE par **Pascal Crahay Boudou, Pacôme Gosselin et Justine Idrac**.
 
 ## Lancer le projet
 

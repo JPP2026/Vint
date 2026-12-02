@@ -200,6 +200,18 @@ public class AnnonceService {
     }
 
     /**
+     * Modifie une annonce depuis l'API REST (pas de vérification du propriétaire)
+     *
+     * @param annonceId id de l'annonce
+     * @param form nouvelles valeurs
+     * @return l'annonce modifiée
+     */
+    @Transactional
+    public Annonce modifierViaApi(Long annonceId, AnnonceForm form) {
+        return appliquerModification(getAnnonce(annonceId), form, null);
+    }
+
+    /**
      * Fct qui applique les modifications à l'annonce
      * @param annonce l'annonce à modifier
      * @param form nouvelles valeurs
@@ -232,6 +244,16 @@ public class AnnonceService {
         Annonce annonce = getAnnonce(annonceId);
         verifierProprietaire(annonce, vendeurId);
         supprimerAnnonce(annonce);
+    }
+
+    /**
+     * Supprime une annonce depuis l'API
+     *
+     * @param annonceId id de l'annonce
+     */
+    @Transactional
+    public void supprimerViaApi(Long annonceId) {
+        supprimerAnnonce(getAnnonce(annonceId));
     }
 
     /**

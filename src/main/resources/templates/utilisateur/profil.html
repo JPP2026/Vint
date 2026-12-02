@@ -36,6 +36,18 @@
             </div>
         </section>
 
+        <aside class="col-lg-4">
+            <h2 class="h5 mb-3">Avis des acheteurs</h2>
+            <p th:if="${#lists.isEmpty(avis)}" class="text-muted small">Pas encore d'avis.</p>
+            <div th:each="av : ${avis}" class="bloc mb-2">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold small" th:text="${av.auteur.nom}">Léa</span>
+                    <span class="small text-muted" th:text="${#temporals.format(av.dateAvis, 'dd/MM/yyyy')}">01/11/2026</span>
+                </div>
+                <span th:replace="~{fragments/layout :: etoiles(${av.note})}"></span>
+                <p th:if="${av.commentaire}" class="small mb-0 mt-1" th:text="${av.commentaire}">Top</p>
+            </div>
+        </aside>
     </div>
 </main>
 

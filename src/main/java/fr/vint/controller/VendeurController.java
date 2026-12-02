@@ -2,6 +2,7 @@ package fr.vint.controller;
 
 import fr.vint.model.Utilisateur;
 import fr.vint.service.AnnonceService;
+import fr.vint.service.AvisService;
 import fr.vint.service.UtilisateurService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,15 +17,20 @@ public class VendeurController {
 
     private final UtilisateurService utilisateurService;
     private final AnnonceService annonceService;
+    private final AvisService avisService;
 
     /**
-     * Constructeur VendeurController
+     * Constructeur
+     * 
      * @param utilisateurService service utilisateurs
      * @param annonceService     service annonces
+     * @param avisService        service avis
      */
-    public VendeurController(UtilisateurService utilisateurService, AnnonceService annonceService) {
+    public VendeurController(UtilisateurService utilisateurService, AnnonceService annonceService,
+                             AvisService avisService) {
         this.utilisateurService = utilisateurService;
         this.annonceService = annonceService;
+        this.avisService = avisService;
     }
 
     /**
@@ -40,6 +46,7 @@ public class VendeurController {
         model.addAttribute("vendeur", vendeur);
         model.addAttribute("note", vendeur.calculerNote());
         model.addAttribute("annonces", annonceService.annoncesDisponiblesDuVendeur(id));
+        model.addAttribute("avis", avisService.avisRecus(id));
         return "utilisateur/profil";
     }
 }

@@ -1,12 +1,18 @@
 package fr.vint.controller;
 
 import fr.vint.config.ConnexionInterceptor;
+import fr.vint.dto.AvisForm;
 import fr.vint.dto.UtilisateurPublic;
+import fr.vint.exception.VintException;
 import fr.vint.model.StatutCommande;
+import fr.vint.service.AvisService;
 import fr.vint.service.CommandeService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Suivi des commandes côté acheteur et côté vendeur
@@ -16,12 +22,15 @@ import org.springframework.web.bind.annotation.*;
 public class CommandeController {
 
     private final CommandeService commandeService;
+    private final AvisService avisService;
 
     /**
      * @param commandeService service commandes
+     * @param avisService     service avis
      */
-    public CommandeController(CommandeService commandeService) {
+    public CommandeController(CommandeService commandeService, AvisService avisService) {
         this.commandeService = commandeService;
+        this.avisService = avisService;
     }
 
     /**
@@ -71,5 +80,47 @@ public class CommandeController {
             flash.addFlashAttribute("erreur", e.getMessage());
         }
         return "redirect:/compte/ventes";
+    }
+
+    /**
+     * détail d'une commande (+ formulaire d'avis si livrée)
+     *
+     * @param id    id de la commande
+     * @param moi   utilisateur connecté
+     * @param model le modèle
+     * @return la vue compte/commande-detail
+     */
+    @GetMapping("/commandes/{id}")
+    public String detail(@PathVariable Long id, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, Model model) {
+        model.addAttribute("commande", commandeService.getCommande(id, moi.getId()));
+        model.addAttribute("etapes", StatutCommande.values());
+        model.addAttribute("avisForm", new AvisForm());
+        model.addAttribute("menuActif", "commandes");
+        return "compte/commande-detail";
+    }
+
+    /**
+     * laisse un avis sur le vendeur
+     *
+     * @param id      id de la commande
+     * @param form    note + commentaire
+     * @param erreurs résultat de la validation
+     * @param moi     utilisateur connecté
+     * @param flash   messages flash
+     * @return redirection vers le détail de la commande
+     */
+    @PostMapping("/commandes/{id}/avis")
+    public String laisserAvis(@PathVariable Long id, @Valid @ModelAttribute AvisForm form, BindingResult erreurs, @SessionAttribute(ConnexionInterceptor.UTILISATEUR_SESSION) UtilisateurPublic moi, RedirectAttributes flash) {
+        if (erreurs.hasErrors()) {
+            flash.addFlashAttribute("erreur", "Avis invalide : la note doit être entre 1 et 5");
+            return "redirect:/compte/commandes/" + id;
+        }
+        try {
+            avisService.laisserAvis(id, moi.getId(), form);
+            flash.addFlashAttribute("succes", "Merci pour ton avis !");
+        } catch (VintException e) {
+            flash.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/compte/commandes/" + id;
     }
 }

@@ -2,17 +2,20 @@ package fr.vint.service;
 
 import fr.vint.dto.AnnonceForm;
 import fr.vint.exception.RessourceIntrouvableException;
+import fr.vint.exception.VintException;
 import fr.vint.model.*;
 import fr.vint.repository.AnnonceRepository;
 import fr.vint.repository.UtilisateurRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.data.domain.Sort;
-import fr.vint.exception.VintException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Gère la logique métier des annonces : recherche, publication, modification et suppression
@@ -41,6 +44,7 @@ public class AnnonceService {
 
     /**
      * Fct qui permet de rechercher des annonces pour la boutique
+     * 
      * @param recherche texte libre
      * @param type catégorie
      * @param taille taille
@@ -97,6 +101,32 @@ public class AnnonceService {
     }
 
     /**
+     * Les dernières annonces publiées
+     *
+     * @param nombre combien on en veut
+     * @return les annonces les plus récentes
+     */
+    @Transactional(readOnly = true)
+    public List<Annonce> dernieresAnnonces(int nombre) {
+        List<Annonce> toutes = rechercher(null, null, null, null, "recent");
+        return toutes.subList(0, Math.min(nombre, toutes.size()));
+    }
+
+    /**
+     * Nombre d'articles disponibles pour chaque catégorie
+     *
+     * @return map catégorie -> nombre d'articles
+     */
+    @Transactional(readOnly = true)
+    public Map<TypeVetement, Long> compterParCategorie() {
+        Map<TypeVetement, Long> resultat = new LinkedHashMap<>();  // LinkedHashMap pour garder l'ordre de l'enum
+        for (TypeVetement type : TypeVetement.values()) {
+            resultat.put(type, annonceRepository.countByVetementTypeAndStatut(type, StatutAnnonce.DISPONIBLE));
+        }
+        return resultat;
+    }
+
+    /**
      * Fct qui va récupèrer une annonce par son id
      * @param id l'id
      * @return l'annonce
@@ -105,6 +135,16 @@ public class AnnonceService {
     @Transactional(readOnly = true)
     public Annonce getAnnonce(Long id) {
         return annonceRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Annonce " + id + " introuvable"));
+    }
+
+    /**
+     * Toutes les annonces (pour l'API)
+     *
+     * @return toutes les annonces, plus récentes d'abord
+     */
+    @Transactional(readOnly = true)
+    public List<Annonce> listerToutes() {
+        return annonceRepository.findAll(Sort.by("datePublication").descending());
     }
 
     /**
@@ -179,6 +219,40 @@ public class AnnonceService {
             annonce.setPhoto(nouvellePhoto);
         }
         return annonce; 
+    }
+
+    /**
+     * Supprime une annonce depuis le site
+     *
+     * @param annonceId id de l'annonce
+     * @param vendeurId id de l'utilisateur connecté
+     */
+    @Transactional
+    public void supprimer(Long annonceId, Long vendeurId) {
+        Annonce annonce = getAnnonce(annonceId);
+        verifierProprietaire(annonce, vendeurId);
+        supprimerAnnonce(annonce);
+    }
+
+    /**
+     * Supprime vraiment l'annonce des favoris des paniers et de la BDD
+     *
+     * @param annonce l'annonce à supprimer
+     */
+    private void supprimerAnnonce(Annonce annonce) {
+        if (annonce.getStatut() == StatutAnnonce.VENDUE) {
+            // elle fait partie d'une commande, on la garde pour l'historique
+            throw new VintException("Un article vendu ne peut pas être supprimé");
+        }
+        // copie des listes car retirerFavori/retirer modifient la liste qu'on parcourt
+        for (Utilisateur fan : new ArrayList<>(annonce.getFans())) {
+            fan.retirerFavori(annonce);
+        }
+        for (Panier panier : new ArrayList<>(annonce.getPaniers())) {
+            panier.retirer(annonce);
+        }
+        stockageImageService.supprimer(annonce.getPhoto());
+        annonceRepository.delete(annonce);
     }
 
     /**

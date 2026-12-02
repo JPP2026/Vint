@@ -1,0 +1,31 @@
+meta {
+  name: 4 - Créer une annonce
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/annonces
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titre": "Chemise en lin",
+    "description": "Créée depuis Bruno",
+    "prix": 18.50,
+    "type": "HAUT",
+    "taille": "M",
+    "couleur": "BLANC",
+    "etat": "TRES_BON_ETAT",
+    "genre": "HOMME",
+    "marque": "Uniqlo",
+    "vendeurId": 1
+  }
+}
+
+script:post-response {
+  // on garde l'id créé pour les requêtes suivantes (modifier / supprimer)
+  bru.setVar("idCree", res.body.id);
+}

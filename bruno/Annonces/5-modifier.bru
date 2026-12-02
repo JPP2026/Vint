@@ -1,0 +1,25 @@
+meta {
+  name: 5 - Modifier l'annonce créée
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/annonces/{{idCree}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titre": "Chemise en lin (prix baissé)",
+    "description": "Modifiée depuis Bruno",
+    "prix": 14.00,
+    "type": "HAUT",
+    "taille": "M",
+    "couleur": "BLANC",
+    "etat": "TRES_BON_ETAT",
+    "genre": "HOMME",
+    "marque": "Uniqlo"
+  }
+}

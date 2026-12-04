@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes annonces')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-3"><aside th:replace="~{fragments/layout :: menuCompte}"></aside></div>
+
+        <section class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2 mb-0"><i class="bi bi-tags"></i> Mes annonces</h1>
+                <a th:href="@{/annonces/nouvelle}" class="btn btn-vint"><i class="bi bi-plus-lg"></i> Nouvelle annonce</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(annonces)}" class="bloc text-center py-5">
+                <p class="mb-0">Tu n'as encore rien mis en vente.</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(annonces)}" class="bloc">
+                <div th:each="a, iter : ${annonces}" class="ligne-commande py-3"
+                     th:classappend="${!iter.last} ? 'border-bottom'">
+                    <a th:href="@{/annonces/{id}(id=${a.id})}">
+                        <div th:replace="~{fragments/layout :: vignette(${a})}"></div>
+                    </a>
+                    <div class="flex-grow-1 min-w-0">
+                        <a th:href="@{/annonces/{id}(id=${a.id})}" class="fw-bold text-body text-decoration-none"
+                           th:text="${a.titreComplet}">Jean droit</a>
+                        <div class="small text-muted">
+                            <span th:text="${#numbers.formatDecimal(a.prix, 1, 2, 'COMMA')} + ' €'">30,00 €</span> ·
+                            publié le <span th:text="${#temporals.format(a.datePublication, 'dd/MM/yyyy')}">01/11/2026</span> ·
+                            <i class="bi bi-heart"></i> <span th:text="${#sets.size(a.fans)}">2</span>
+                        </div>
+                    </div>
+                    <span th:if="${a.statut.name() == 'VENDUE'}" class="badge text-bg-dark">Vendu</span>
+                    <th:block th:if="${a.statut.name() == 'DISPONIBLE'}">
+                        <a th:href="@{/annonces/{id}/modifier(id=${a.id})}" class="btn btn-sm btn-vint-contour">Modifier</a>
+                        <form th:action="@{/annonces/{id}/supprimer(id=${a.id})}" method="post"
+                              onsubmit="return confirm('Supprimer cette annonce ?');">
+                            <button type="submit" class="btn-lien-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
